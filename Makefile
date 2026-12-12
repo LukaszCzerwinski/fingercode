@@ -24,8 +24,9 @@ dist:
 acknowledgements:
 	Tools/acknowledgements.py
 
+# TEST_ARGS=--no-parallel runs one test at a time, for a machine with few cores.
 test:
-	swift test --package-path Packages/FingerCodeKit
+	swift test --package-path Packages/FingerCodeKit $(TEST_ARGS)
 
 # What the installed Claude Code means for FingerCode, against the fixtures (ADR 0009). No model is used;
 # ARGS="--save <folder>" writes its answers as fixtures, ARGS=--summary asks Claude Code for the briefing.
