@@ -15,7 +15,7 @@
   <a href="https://github.com/LukaszCzerwinski/fingercode/releases/latest"><b>Download for macOS</b></a>
 </p>
 
-![Agents beside the explorer, the editor at the edge](docs/screenshots/agents-panel.png)
+![Three sessions in one project: one of them wants to change src/tax.ts and waits for Reject or Accept](docs/screenshots/agents-diff.png)
 
 FingerCode does not replace Claude Code and does not talk to any model itself. It starts your `claude`
 in a real terminal, reads what it writes on your Mac, and puts an editor, git and a view of every agent
@@ -27,8 +27,13 @@ Made by [onefinger.dev](https://onefinger.dev).
 
 | | |
 |---|---|
-| ![Changes: staging single hunks](docs/screenshots/changes.png) | ![A workspace of several project folders](docs/screenshots/workspace.png) |
-| Changes: stage, discard and commit files or single hunks | A workspace made of several project folders |
+| ![A session as numbered steps](docs/screenshots/steps.png) | ![All agents across the projects of a workspace](docs/screenshots/agents-overview.png) |
+| A session as numbered steps: what was asked, read, run and changed | Every agent across projects, with your 5-hour limit above them |
+| ![Changes: one file staged, a commit message typed](docs/screenshots/changes.png) | ![A merge conflict: mine, result, theirs](docs/screenshots/conflict.png) |
+| Changes: stage, discard and commit files or single hunks | Merge conflicts side by side, or handed to a session |
+
+The screenshots show a demo workspace of three project folders, driven by a stand-in for Claude Code
+(like `Tools/fake-claude`), so no model was used to make them.
 
 ## What it does
 
