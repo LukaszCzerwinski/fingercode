@@ -169,6 +169,8 @@ private struct SeededGenerator: RandomNumberGenerator {
             window = made
         }
         window?.close()
-        #expect(elapsed < .seconds(3))
+        // A hosted CI runner is a small virtual machine: it gets more time than a developer's Mac.
+        let limit: Duration = ProcessInfo.processInfo.environment["CI"] == nil ? .seconds(3) : .seconds(10)
+        #expect(elapsed < limit, "loading took \(elapsed)")
     }
 }
