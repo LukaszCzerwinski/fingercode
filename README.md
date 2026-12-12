@@ -11,6 +11,10 @@
   <img src="https://img.shields.io/badge/Swift-6-orange.svg" alt="Swift 6">
 </p>
 
+<p align="center">
+  <a href="https://github.com/LukaszCzerwinski/fingercode/releases/latest"><b>Download for macOS</b></a>
+</p>
+
 ![Agents beside the explorer, the editor at the edge](docs/screenshots/agents-panel.png)
 
 FingerCode does not replace Claude Code and does not talk to any model itself. It starts your `claude`
@@ -102,6 +106,16 @@ Made by [onefinger.dev](https://onefinger.dev).
 - [Claude Code](https://claude.com/claude-code) 2.1.295 or later on your `PATH`, signed in
 - `git`; the GitHub CLI `gh` is optional
 
+## Install
+
+1. Download `FingerCode-<version>.dmg` from the
+   [latest release](https://github.com/LukaszCzerwinski/fingercode/releases/latest).
+2. Open it and drag FingerCode into Applications.
+3. Open FingerCode and choose a project folder.
+
+The download is signed with a Developer ID and notarised by Apple, so it opens without a Gatekeeper
+warning. This build is for Apple silicon Macs; on an Intel Mac, build from source.
+
 ## Building from source
 
 You need Xcode 16 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen),
@@ -115,8 +129,6 @@ make test      # unit tests of the Swift package
 make lint      # SwiftLint and swift-format, both strict
 make release   # optimised build
 ```
-
-There is no signed download yet; building from source is the way to run it.
 
 ### Packaging
 
@@ -168,8 +180,8 @@ open build/Build/Products/Debug/FingerCode.app --args -claudeExecutablePath "$PW
 In development, version 0.1. Expect rough edges, and please
 [report them](https://github.com/LukaszCzerwinski/fingercode/issues).
 
-Not there yet: a signed and notarised download with automatic updates. Until then, build it from
-source.
+Not there yet: automatic updates. For now, a new version means downloading the new disk image from
+the [releases page](https://github.com/LukaszCzerwinski/fingercode/releases).
 
 ## Contributing
 
