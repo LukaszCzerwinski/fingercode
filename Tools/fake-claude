@@ -1,0 +1,910 @@
+#!/usr/bin/env python3
+"""A stand-in for the Claude Code CLI, for testing FingerCode without using anyone's limits.
+
+It talks to no network and no model. It accepts the flags FingerCode passes, loads the hooks of the
+plugin given with --plugin-dir the way Claude Code does (command + args, JSON on stdin, a group's
+"matcher" as a regex over the tool name, hooks marked "async" are not waited for), and plays scripted
+turns.
+
+Hooks run with the `ask` argument (FingerCode's answering hooks) are waited for and their stdout is read
+as the hook's JSON decision, as Claude Code reads it. When such a hook prints nothing, the turn falls back
+to asking in this terminal (press Enter). Ctrl-C while a hook is waiting stops it and asks here instead.
+
+    any text      a turn: prompt, one Read, one Bash, a reply
+    /perm         a Bash call that needs permission (PermissionRequest with one "always allow" suggestion);
+                  a hook's decision.behavior allow/deny decides, otherwise Enter allows
+    /ask          AskUserQuestion with two questions (single choice of 3, multiple choice of 4); a hook's
+                  updatedInput.answers are printed, otherwise Enter answers
+    /plan         ExitPlanMode with a Markdown plan; a hook allows or denies (with a reason), otherwise Enter
+    /elicit       an MCP tool whose server asks for a form (Elicitation: text, toggle, choice); a hook may
+                  accept or decline, otherwise Enter sends defaults
+    /sub          a turn with a subagent that asks for permission
+    /bg           a turn that ends with background work still running
+    /fail         a turn that ends with an API error (rate limit)
+    /interrupt    a turn that is interrupted: no Stop event is sent
+    /long N       a turn that takes N seconds
+    /clear        start a new session id in the same process
+    /edit FILE    propose a change to FILE through the IDE connection and wait for the answer
+    /ide          say whether an IDE is connected
+    /exit         quit (also Ctrl-D)
+
+After each turn it runs the status line given with --settings (the way Claude Code runs one: through the
+shell, the status JSON on stdin) and prints what it returns. The numbers are made up: each turn adds
+FAKE_CLAUDE_TOKENS_PER_TURN tokens (default 23000) to a 200k context window and three points to a
+five-hour limit.
+
+With CLAUDE_CONFIG_DIR set to a folder other than the real ~/.claude it also writes a transcript there,
+in the shape Claude Code uses, so the Navigator can follow the session.
+
+When CLAUDE_CODE_SSE_PORT names a lock file in the config folder's `ide` directory, it connects to that
+IDE the way Claude Code does (WebSocket on 127.0.0.1, the token in a header, MCP messages) and prints the
+selections and mentions the IDE sends.
+
+It also answers what FingerCode asks a Claude Code about itself (see `capabilities`), and pretends to
+update: with a version of 9.1.x in `$CLAUDE_CONFIG_DIR/fake-claude-version`, `update` moves it to 9.2.0,
+which offers a model, an effort level, a permission mode and a command more, and one option fewer.
+
+Point FingerCode at it:  open FingerCode.app --args -claudeExecutablePath "$PWD/Tools/fake-claude"
+"""
+
+import base64
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+import uuid
+
+
+
+def version_file():
+    """Where the fake keeps the version it pretends to be, so that `update` can change it."""
+    folder = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+    return os.path.join(folder, "fake-claude-version")
+
+
+def version_number():
+    """FAKE_CLAUDE_VERSION, else what `update` last wrote, else 0.0.0."""
+    if os.environ.get("FAKE_CLAUDE_VERSION"):
+        return os.environ["FAKE_CLAUDE_VERSION"]
+    try:
+        with open(version_file()) as handle:
+            return handle.read().strip() or "0.0.0"
+    except OSError:
+        return "0.0.0"
+
+
+def version_parts():
+    return [int(part) for part in re.findall(r"\d+", version_number())]
+
+
+VERSION = f"{version_number()} (fake Claude Code)"
+# From this version on the fake offers more, the way a real update does: an effort level, a permission
+# mode, a model and a command it did not have, and one option fewer.
+NEWER = [9, 2, 0]
+
+
+class IDELink:
+    """The client side of Claude Code's IDE protocol, enough of it to exercise an IDE."""
+
+    def __init__(self, port, token):
+        self.socket = socket.create_connection(("127.0.0.1", port), timeout=5)
+        key = base64.b64encode(os.urandom(16)).decode()
+        self.socket.sendall(
+            (
+                f"GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: mcp\r\n"
+                f"X-Claude-Code-Ide-Authorization: {token}\r\n\r\n"
+            ).encode()
+        )
+        head = b""
+        while b"\r\n\r\n" not in head:
+            chunk = self.socket.recv(1)
+            if not chunk:
+                raise ConnectionError("closed during handshake")
+            head += chunk
+        if b" 101 " not in head.split(b"\r\n")[0]:
+            raise ConnectionError(head.split(b"\r\n")[0].decode())
+        self.socket.settimeout(None)
+        self.next_id = 0
+        self.answers = {}
+        self.arrived = threading.Condition()
+        threading.Thread(target=self.read_loop, daemon=True).start()
+        self.request("initialize", {"protocolVersion": "2025-06-18", "clientInfo": {"name": "claude-code"}})
+        self.notify("notifications/initialized", {})
+        self.notify("ide_connected", {"pid": os.getpid()})
+        self.request("tools/list", {})
+
+    @staticmethod
+    def connect():
+        port = os.environ.get("CLAUDE_CODE_SSE_PORT")
+        folder = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+        if not port:
+            return None
+        try:
+            with open(os.path.join(folder, "ide", f"{port}.lock")) as file:
+                lock = json.load(file)
+            return IDELink(int(port), lock["authToken"])
+        except (OSError, ValueError, KeyError, ConnectionError):
+            return None
+
+    def send(self, message):
+        data = json.dumps(message).encode()
+        mask = os.urandom(4)
+        size = len(data)
+        if size < 126:
+            header = bytes([0x81, 0x80 | size])
+        elif size < 65536:
+            header = bytes([0x81, 0x80 | 126]) + size.to_bytes(2, "big")
+        else:
+            header = bytes([0x81, 0x80 | 127]) + size.to_bytes(8, "big")
+        self.socket.sendall(header + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+
+    def read_exactly(self, count):
+        data = b""
+        while len(data) < count:
+            chunk = self.socket.recv(count - len(data))
+            if not chunk:
+                raise ConnectionError("closed")
+            data += chunk
+        return data
+
+    def read_loop(self):
+        try:
+            while True:
+                first, second = self.read_exactly(2)
+                size = second & 0x7F
+                if size == 126:
+                    size = int.from_bytes(self.read_exactly(2), "big")
+                elif size == 127:
+                    size = int.from_bytes(self.read_exactly(8), "big")
+                data = self.read_exactly(size)
+                if first & 0x0F != 1:
+                    continue
+                message = json.loads(data)
+                if "id" in message:
+                    with self.arrived:
+                        self.answers[message["id"]] = message
+                        self.arrived.notify_all()
+                elif message.get("method") == "selection_changed":
+                    params = message["params"]
+                    lines = params["selection"]["end"]["line"] - params["selection"]["start"]["line"] + 1
+                    name = os.path.basename(params["filePath"])
+                    what = f"In {name}" if params["selection"]["isEmpty"] else f"Selected {lines} lines from {name}"
+                    say(f"\r\033[2m⧉ {what}\033[0m")
+                elif message.get("method") == "at_mentioned":
+                    params = message["params"]
+                    mention = "@" + os.path.relpath(params["filePath"])
+                    if "lineStart" in params:
+                        mention += f"#L{params['lineStart'] + 1}-{params['lineEnd'] + 1}"
+                    say(f"\r\033[2mmentioned {mention}\033[0m")
+        except (ConnectionError, OSError, ValueError):
+            pass
+
+    def notify(self, method, params):
+        self.send({"jsonrpc": "2.0", "method": method, "params": params})
+
+    def request(self, method, params):
+        self.next_id += 1
+        request_id = self.next_id
+        self.send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
+        with self.arrived:
+            while request_id not in self.answers:
+                self.arrived.wait()
+            return self.answers.pop(request_id)
+
+    def propose(self, path, contents):
+        """Asks the IDE to show the change; returns the text to write, or None when it was rejected."""
+        tab = f"✻ [Claude Code] {os.path.basename(path)} ({uuid.uuid4().hex[:6]}) ⧉"
+        arguments = {"old_file_path": path, "new_file_path": path, "new_file_contents": contents, "tab_name": tab}
+        answer = self.request("tools/call", {"name": "openDiff", "arguments": arguments})
+        texts = [item["text"] for item in answer.get("result", {}).get("content", [])]
+        self.request("tools/call", {"name": "close_tab", "arguments": {"tab_name": tab}})
+        return texts[1] if texts[:1] == ["FILE_SAVED"] and len(texts) > 1 else None
+
+
+def option(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[:-1] else None
+
+
+class Session:
+    def __init__(self):
+        self.session_id = option("--session-id") or option("--resume") or str(uuid.uuid4())
+        self.cwd = os.getcwd()
+        self.hooks = {}
+        self.parent = None
+        self.message = 0
+        self.tool_sources = {}
+        self.context_tokens = 0
+        self.turns = 0
+        # What the session runs with: launch flags first, then /model, /effort and /rename.
+        self.model = option("--model") or "Fake"
+        self.effort = option("--effort")
+        mode = option("--permission-mode") or "default"
+        self.permission_mode = "default" if mode == "manual" else mode
+        self.title = option("--name")
+        self.status_line = None
+        settings = option("--settings")
+        if settings:
+            if not settings.lstrip().startswith("{"):
+                with open(settings) as file:
+                    settings = file.read()
+            self.status_line = json.loads(settings).get("statusLine", {}).get("command")
+        plugin = option("--plugin-dir")
+        if plugin:
+            with open(os.path.join(plugin, "hooks", "hooks.json")) as file:
+                self.hooks = json.load(file)["hooks"]
+        self.copy_forked_transcript()
+
+    def copy_forked_transcript(self):
+        """--resume <id> --fork-session: the new session starts as a copy of the old conversation."""
+        source = option("--resume")
+        target = self.transcript_path()
+        if "--fork-session" not in sys.argv or not source or not target or source == self.session_id:
+            return
+        original = os.path.join(os.path.dirname(target), source + ".jsonl")
+        if os.path.exists(original) and not os.path.exists(target):
+            with open(original) as old, open(target, "w") as new:
+                new.write(old.read().replace(source, self.session_id))
+
+    def transcript_path(self):
+        """Where the transcript goes, or None when there is no safe place for one."""
+        home = os.environ.get("CLAUDE_CONFIG_DIR")
+        if not home or os.path.realpath(home) == os.path.realpath(os.path.expanduser("~/.claude")):
+            return None
+        folder = os.path.join(home, "projects", re.sub("[^A-Za-z0-9]", "-", os.path.realpath(self.cwd)))
+        os.makedirs(folder, exist_ok=True)
+        return os.path.join(folder, self.session_id + ".jsonl")
+
+    def record(self, kind, **fields):
+        path = self.transcript_path()
+        if not path:
+            return None
+        entry_id = str(uuid.uuid4())
+        entry = {
+            "parentUuid": self.parent, "isSidechain": False, "type": kind, **fields, "uuid": entry_id,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()), "userType": "external",
+            "entrypoint": "cli", "cwd": self.cwd, "sessionId": self.session_id, "version": "2.1.339",
+            "gitBranch": "main",
+        }
+        with open(path, "a") as file:
+            file.write(json.dumps(entry, separators=(",", ":")) + "\n")
+        self.parent = entry_id
+        return entry_id
+
+    def record_assistant(self, block):
+        self.message += 1
+        return self.record("assistant", requestId=f"req_{self.message}", message={
+            "id": f"msg_{self.message}", "type": "message", "role": "assistant", "model": "fake-model",
+            "content": [block], "usage": {
+                "input_tokens": 12, "output_tokens": 180, "cache_creation_input_tokens": 900,
+                "cache_read_input_tokens": max(0, self.context_tokens - 912)}})
+
+    def show_status_line(self):
+        """Runs the status line command with made-up numbers and prints its output, as Claude Code does."""
+        if not self.status_line:
+            return
+        window = 200000
+        now = int(time.time())
+        payload = {
+            "session_id": self.session_id,
+            "transcript_path": self.transcript_path() or "",
+            "cwd": self.cwd, "version": "2.1.339",
+            "model": {"id": "fake-model", "display_name": self.model},
+            "effort": {"level": self.effort} if self.effort else None,
+            "workspace": {"current_dir": self.cwd, "project_dir": self.cwd},
+            "cost": {"total_cost_usd": 0.01 * self.turns, "total_lines_added": 0, "total_lines_removed": 0},
+            "context_window": {
+                "context_window_size": window, "total_input_tokens": self.context_tokens,
+                "used_percentage": round(self.context_tokens * 100 / window, 1) if self.turns else None,
+                "current_usage": {
+                    "input_tokens": 12, "output_tokens": 180, "cache_creation_input_tokens": 900,
+                    "cache_read_input_tokens": max(0, self.context_tokens - 912)} if self.turns else None},
+        }
+        if self.turns:
+            payload["rate_limits"] = {
+                "five_hour": {"used_percentage": min(100, 31 + 3 * self.turns),
+                              "resets_at": now - now % 3600 + 3 * 3600},
+                "seven_day": {"used_percentage": 64, "resets_at": now + 4 * 86400}}
+        try:
+            result = subprocess.run(
+                ["/bin/sh", "-c", self.status_line], input=json.dumps(payload).encode(),
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5)
+        except subprocess.TimeoutExpired:
+            return
+        text = result.stdout.decode(errors="replace").strip()
+        if result.returncode == 0 and text:
+            say(f"\033[2m{text}\033[0m")
+
+    def fire(self, event, **fields):
+        if event == "UserPromptSubmit":
+            self.record("user", message={"role": "user", "content": fields.get("prompt", "")},
+                        promptSource="typed")
+        elif event == "PreToolUse" and "agent_id" not in fields:
+            self.tool_sources[fields["tool_use_id"]] = self.record_assistant({
+                "type": "tool_use", "id": fields["tool_use_id"], "name": fields["tool_name"],
+                "input": fields["tool_input"]})
+        elif event == "PostToolUse" and "agent_id" not in fields:
+            self.record("user", message={"role": "user", "content": [{
+                "tool_use_id": fields["tool_use_id"], "type": "tool_result", "content": "ok"}]},
+                sourceToolAssistantUUID=self.tool_sources.get(fields["tool_use_id"]), toolUseResult={})
+        elif event in ("Stop", "StopFailure"):
+            self.record_assistant({"type": "text", "text": fields.get("last_assistant_message", "")})
+        payload = {
+            "session_id": self.session_id,
+            "transcript_path": self.transcript_path()
+            or os.path.join(self.cwd, ".fake-claude", self.session_id + ".jsonl"),
+            "cwd": self.cwd,
+            "hook_event_name": event,
+            "permission_mode": self.permission_mode,
+            **fields,
+        }
+        if self.title:
+            payload["session_title"] = self.title
+        subject = fields.get("tool_name") or fields.get("mcp_server_name")
+        return run_hooks(self.hooks.get(event, []), payload, subject)
+
+    def tool(self, name, tool_input, seconds=0.4, **extra):
+        tool_id = "toolu_" + uuid.uuid4().hex[:20]
+        self.fire("PreToolUse", tool_name=name, tool_input=tool_input, tool_use_id=tool_id, **extra)
+        say(f"  \033[2m⏺ {name}({next(iter(tool_input.values()), '')})\033[0m")
+        time.sleep(seconds)
+        self.fire("PostToolUse", tool_name=name, tool_input=tool_input, tool_use_id=tool_id,
+                  tool_response={}, duration_ms=int(seconds * 1000), **extra)
+
+    def stop(self, reply, background=()):
+        say(f"\n\033[1m⏺\033[0m {reply}\n")
+        self.turns += 1
+        self.context_tokens += int(os.environ.get("FAKE_CLAUDE_TOKENS_PER_TURN", "23000"))
+        self.fire("Stop", permission_mode="default", stop_hook_active=False, last_assistant_message=reply,
+                  background_tasks=list(background), session_crons=[])
+        self.show_status_line()
+
+    def turn(self, prompt):
+        self.fire("UserPromptSubmit", permission_mode="default", prompt=prompt)
+        word, _, argument = prompt.partition(" ")
+        if word == "/perm":
+            self.permission_turn()
+        elif word == "/ask":
+            self.question_turn()
+        elif word == "/plan":
+            self.plan_turn()
+        elif word == "/elicit":
+            self.elicitation_turn()
+        elif word == "/sub":
+            agent = {"agent_id": "agent-" + uuid.uuid4().hex[:8], "agent_type": "Explore"}
+            self.fire("SubagentStart", **agent)
+            self.tool("Read", {"file_path": self.cwd + "/README.md"}, **agent)
+            self.fire("PermissionRequest", permission_mode="default", tool_name="Write",
+                      tool_input={"file_path": self.cwd + "/notes.md"}, **agent)
+            self.tool("Grep", {"pattern": "TODO"})
+            wait("Subagent wants to write notes.md. Press Enter to allow")
+            self.tool("Write", {"file_path": self.cwd + "/notes.md"}, **agent)
+            self.fire("SubagentStop", last_assistant_message="Notes written.", **agent)
+            self.stop("The subagent finished.")
+        elif word == "/bg":
+            self.tool("Bash", {"command": "npm run dev"})
+            self.stop("The dev server is starting in the background.",
+                      background=[{"id": "b1", "type": "shell", "status": "running", "command": "npm run dev"}])
+        elif word == "/fail":
+            self.tool("Read", {"file_path": self.cwd + "/README.md"})
+            say("\n\033[31mAPI Error: rate limit reached\033[0m\n")
+            self.fire("StopFailure", error="rate_limit", last_assistant_message="API Error: rate limit reached")
+        elif word == "/interrupt":
+            self.tool("Read", {"file_path": self.cwd + "/README.md"})
+            say("\n\033[2m⎿ Interrupted\033[0m\n")
+        elif word == "/long":
+            for _ in range(int(float(argument or 5) / 0.5)):
+                self.tool("Bash", {"command": "sleep 0.5"}, seconds=0.5)
+            self.stop("That took a while.")
+        else:
+            self.tool("Read", {"file_path": self.cwd + "/README.md"})
+            self.tool("Bash", {"command": "ls"})
+            self.stop(f"You said: {prompt}")
+
+    def permission_turn(self):
+        """A Bash call that needs permission. A hook's `decision.behavior` decides; no answer: the terminal."""
+        command = "rm -rf build"
+        suggestion = {"type": "addRules", "rules": [{"toolName": "Bash", "ruleContent": command}],
+                      "behavior": "allow", "destination": "localSettings"}
+        output = self.fire("PermissionRequest", permission_mode="default", tool_name="Bash",
+                           tool_input={"command": command, "description": "Remove the build folder"},
+                           permission_suggestions=[suggestion])
+        answer = decision(output, "PermissionRequest").get("decision") or {}
+        behavior = answer.get("behavior")
+        if behavior == "deny":
+            say(f"  \033[2m⎿ Denied: {answer.get('message') or 'no reason given'}\033[0m")
+            self.stop("Leaving the build folder alone.")
+            return
+        if behavior == "allow":
+            say("  \033[2m⎿ Allowed by a hook\033[0m")
+            for update in answer.get("updatedPermissions") or []:
+                say(f"  \033[2m⎿ Permission update: {json.dumps(update)}\033[0m")
+        else:
+            wait(f"Allow Bash({command})? Press Enter to allow")
+        self.tool("Bash", {"command": command})
+        self.stop("Removed the build folder.")
+
+    def question_turn(self):
+        """AskUserQuestion with two questions. A hook that allows with `updatedInput.answers` answers them."""
+        tool_id = "toolu_" + uuid.uuid4().hex[:20]
+        questions = {"questions": [
+            {"question": "Which database should the app use?", "header": "Database", "multiSelect": False,
+             "options": [
+                 {"label": "SQLite", "description": "A single file next to the app; nothing to run."},
+                 {"label": "Postgres", "description": "A server: more setup, scales further."},
+                 {"label": "In memory", "description": "Nothing is kept between launches."}]},
+            {"question": "Which platforms should it run on?", "header": "Platforms", "multiSelect": True,
+             "options": [
+                 {"label": "macOS", "description": "The desktop app."},
+                 {"label": "iOS", "description": "iPhone and iPad."},
+                 {"label": "Web", "description": "A browser build."},
+                 {"label": "Linux", "description": "A command-line build."}]}]}
+        output = self.fire("PreToolUse", tool_name="AskUserQuestion", tool_input=questions, tool_use_id=tool_id)
+        specific = decision(output, "PreToolUse")
+        answers = (specific.get("updatedInput") or {}).get("answers")
+        if specific.get("permissionDecision") == "allow" and isinstance(answers, dict):
+            say("  \033[2m⏺ AskUserQuestion answered by a hook\033[0m")
+            for question, answer in answers.items():
+                say(f"  \033[2m⎿ {question} → {answer}\033[0m")
+            self.fire("PostToolUse", tool_name="AskUserQuestion", tool_input=specific["updatedInput"],
+                      tool_use_id=tool_id, tool_response={"questions": questions["questions"], "answers": answers})
+            chosen = "; ".join(f"{q} {a}" for q, a in answers.items()) or "nothing"
+            self.stop(f"Thanks. You chose: {chosen}")
+            return
+        if specific.get("permissionDecision") == "deny":
+            say(f"  \033[2m⎿ The question was refused: {specific.get('permissionDecisionReason', '')}\033[0m")
+            self.stop("I'll pick sensible defaults then.")
+            return
+        # Claude Code then asks in the terminal, and also sends a PermissionRequest for its own dialog.
+        self.fire("PermissionRequest", permission_mode="default", tool_name="AskUserQuestion", tool_input=questions)
+        wait("Which database should the app use? Press Enter to answer")
+        self.fire("PostToolUse", tool_name="AskUserQuestion", tool_input=questions, tool_use_id=tool_id,
+                  tool_response={})
+        self.stop("Going with SQLite.")
+
+    def plan_turn(self):
+        """ExitPlanMode with a Markdown plan. A hook allows (approved) or denies (with a reason)."""
+        tool_id = "toolu_" + uuid.uuid4().hex[:20]
+        plan = {"plan": "# Add a settings page\n\n1. Add a `Settings` model with defaults.\n"
+                        "2. Draw the page: a form with **three** toggles.\n3. Save on change; test the round trip.\n"}
+        output = self.fire("PreToolUse", tool_name="ExitPlanMode", tool_input=plan, tool_use_id=tool_id)
+        specific = decision(output, "PreToolUse")
+        if specific.get("permissionDecision") == "deny":
+            say(f"  \033[2m⎿ {specific.get('permissionDecisionReason') or 'The plan was not approved.'}\033[0m")
+            self.stop("Staying in plan mode. What should change?")
+            return
+        if specific.get("permissionDecision") == "allow":
+            say("  \033[2m⎿ plan approved\033[0m")
+        else:
+            self.fire("PermissionRequest", permission_mode="default", tool_name="ExitPlanMode", tool_input=plan)
+            wait("Approve the plan? Press Enter")
+        self.fire("PostToolUse", tool_name="ExitPlanMode", tool_input=plan, tool_use_id=tool_id, tool_response={})
+        self.stop("Plan approved; starting.")
+
+    def elicitation_turn(self):
+        """An MCP tool whose server asks for a small form (Elicitation), then reports the result."""
+        tool_id = "toolu_" + uuid.uuid4().hex[:20]
+        tool_input = {"project": "demo"}
+        self.fire("PreToolUse", tool_name="mcp__tracker__create_ticket", tool_input=tool_input, tool_use_id=tool_id)
+        say("  \033[2m⏺ tracker - create_ticket (MCP)\033[0m")
+        request = {
+            "mcp_server_name": "tracker", "message": "Describe the ticket to create.", "mode": "form",
+            "requested_schema": {"type": "object", "required": ["title"], "properties": {
+                "title": {"type": "string", "title": "Title", "description": "One line"},
+                "urgent": {"type": "boolean", "title": "Urgent"},
+                "priority": {"type": "string", "title": "Priority", "enum": ["low", "normal", "high"]}}}}
+        specific = decision(self.fire("Elicitation", **request), "Elicitation")
+        action = specific.get("action")
+        content = specific.get("content") if isinstance(specific.get("content"), dict) else {}
+        if action in ("accept", "decline", "cancel"):
+            detail = f" {json.dumps(content)}" if action == "accept" else ""
+            say(f"  \033[2m⎿ A hook answered the tracker form: {action}{detail}\033[0m")
+        else:
+            wait("tracker asks: Describe the ticket to create. Press Enter to send a default")
+            action, content = "accept", {"title": "Fake ticket", "urgent": False, "priority": "normal"}
+        self.fire("ElicitationResult", mcp_server_name="tracker", action=action,
+                  **({"content": content} if action == "accept" else {}))
+        self.fire("PostToolUse", tool_name="mcp__tracker__create_ticket", tool_input=tool_input,
+                  tool_use_id=tool_id, tool_response={})
+        if action == "accept":
+            self.stop(f"Created the ticket “{content.get('title', 'untitled')}”.")
+        else:
+            self.stop("No ticket was created.")
+
+
+def matches(matcher, subject):
+    """A group's matcher, as Claude Code reads it: none, "" or "*" match everything, otherwise a regex that
+    must match the whole tool name (or MCP server name). Events without a subject match any matcher."""
+    if not matcher or matcher == "*" or subject is None:
+        return True
+    try:
+        return re.fullmatch(matcher, subject) is not None
+    except re.error:
+        return False
+
+
+def is_answering(hook):
+    """A hook whose output is a decision: FingerCode's helper run with the `ask` argument."""
+    return "ask" in hook.get("args", [])[1:]
+
+
+def run_hooks(groups, payload, subject=None):
+    """Runs the hooks of the groups whose matcher fits `subject`. Observing hooks first, stdout discarded
+    (async ones are not waited for); then the answering hooks, one at a time and waited for, the way Claude
+    Code waits for a hook that decides. Returns the first answering hook's output that is a JSON object, or
+    None when every one printed nothing (Claude Code then asks in the terminal). Ctrl-C while waiting stops
+    the hook, as answering in Claude Code's own dialog would."""
+    data = json.dumps(payload).encode()
+    hooks = [hook for group in groups if matches(group.get("matcher"), subject) for hook in group.get("hooks", [])]
+    for hook in hooks:
+        if is_answering(hook):
+            continue
+        process = subprocess.Popen(
+            [hook["command"], *hook.get("args", [])],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        process.stdin.write(data)
+        process.stdin.close()
+        if not hook.get("async"):
+            try:
+                process.wait(timeout=hook.get("timeout", 5))
+            except subprocess.TimeoutExpired:
+                process.kill()
+    answer = None
+    for hook in hooks:
+        if not is_answering(hook) or answer is not None:
+            continue
+        say("\033[2m… waiting for a hook to answer (Ctrl-C to answer here instead)\033[0m")
+        process = subprocess.Popen(
+            [hook["command"], *hook.get("args", [])],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            output, _ = process.communicate(data, timeout=hook.get("timeout", 600))
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
+            process.kill()
+            process.wait()
+            continue
+        text = output.decode(errors="replace").strip()
+        if process.returncode != 0 or not text:
+            continue
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            say(f"\033[31mhook printed something that is not JSON: {text[:200]}\033[0m")
+            continue
+        if isinstance(parsed, dict):
+            answer = parsed
+    return answer
+
+
+def decision(output, event):
+    """The `hookSpecificOutput` of a hook's answer, when it is for `event`; else an empty dict."""
+    specific = (output or {}).get("hookSpecificOutput")
+    if not isinstance(specific, dict) or specific.get("hookEventName", event) != event:
+        return {}
+    return specific
+
+
+def say(text):
+    print(text, flush=True)
+
+
+def wait(question):
+    try:
+        input(f"\n\033[33m? {question}\033[0m ")
+    except EOFError:
+        pass
+
+
+VALUE_FLAGS = {
+    "--session-id", "--resume", "--settings", "--plugin-dir", "--model", "--permission-mode", "--add-dir",
+    "--effort", "--name",
+}
+
+
+def initial_prompt():
+    """The prompt given on the command line: the argument that is neither a flag nor a flag's value."""
+    arguments = sys.argv[1:]
+    index = 0
+    while index < len(arguments):
+        if arguments[index] in VALUE_FLAGS:
+            index += 2
+        elif arguments[index].startswith("-"):
+            index += 1
+        else:
+            return arguments[index].strip()
+    return None
+
+
+def background():
+    """`agents --json` lists one made-up background session; `attach` pretends to show it."""
+    if sys.argv[1:3] == ["agents", "--json"]:
+        cwd = sys.argv[sys.argv.index("--cwd") + 1] if "--cwd" in sys.argv[:-1] else os.getcwd()
+        print(json.dumps([{
+            "id": "bg-demo-1", "cwd": cwd, "kind": "background", "startedAt": int(time.time() * 1000) - 600000,
+            "sessionId": "00000000-0000-4000-8000-00000000b001", "name": "Nightly dependency check",
+            "state": "working", "pid": 4242,
+        }]))
+        return True
+    if sys.argv[1:2] == ["attach"]:
+        say(f"\033[1mfake Claude Code\033[0m  attached to {' '.join(sys.argv[2:])}")
+        say("\033[2mThis is the fake CLI: there is no background session. Press Return to detach.\033[0m")
+        wait("")
+        return True
+    return False
+
+
+def mcp():
+    """`mcp list|add|remove|login`: two made-up servers plus whatever is in the folder's .mcp.json."""
+    if sys.argv[1:2] != ["mcp"]:
+        return False
+    path = os.path.join(os.getcwd(), ".mcp.json")
+    try:
+        with open(path) as handle:
+            servers = json.load(handle).get("mcpServers", {})
+    except (OSError, ValueError):
+        servers = {}
+    action, rest = sys.argv[2:3], sys.argv[3:]
+    if action == ["list"]:
+        print("Checking MCP server health…\n")
+        print("docs: npx -y @example/docs-mcp - \u2714 Connected")
+        print("plugin:demo:tracker: https://tracker.example.com/mcp (HTTP) - ! Needs authentication")
+        print("claude.ai Mail: https://mail.example.com/mcp - \u2714 Connected")
+        print("claude.ai Calendar: https://calendar.example.com/mcp - \u2718 Failed to connect")
+        for name, entry in servers.items():
+            target = entry.get("url") or " ".join([entry.get("command", "")] + entry.get("args", []))
+            kind = f" ({entry['type'].upper()})" if entry.get("type") in ("http", "sse") else ""
+            print(f"{name}: {target}{kind} - \u2714 Connected")
+    elif action == ["add"] and "--" in rest:
+        options, words = rest[:rest.index("--")], rest[rest.index("--") + 1:]
+        kind = options[options.index("--transport") + 1] if "--transport" in options else "stdio"
+        if len(words) < 2 or words[0] in servers:
+            print(f"MCP server {words[0] if words else ''} already exists", file=sys.stderr)
+            sys.exit(1)
+        if kind == "stdio":
+            env = dict(pair.split("=", 1) for flag, pair in zip(options, options[1:]) if flag == "-e")
+            servers[words[0]] = {"command": words[1], "args": words[2:], **({"env": env} if env else {})}
+        else:
+            servers[words[0]] = {"type": kind, "url": words[1]}
+        with open(path, "w") as handle:
+            json.dump({"mcpServers": servers}, handle, indent=2)
+        print(f"Added {kind} MCP server {words[0]} to project config")
+    elif action == ["remove"] and rest:
+        if servers.pop(rest[-1], None) is None:
+            print(f"No MCP server found with name: {rest[-1]}", file=sys.stderr)
+            sys.exit(1)
+        with open(path, "w") as handle:
+            json.dump({"mcpServers": servers}, handle, indent=2)
+        print(f"Removed MCP server {rest[-1]}")
+    elif action == ["login"]:
+        say(f"\033[1mfake Claude Code\033[0m  signing in to {' '.join(rest)}")
+        say("\033[2mThis is the fake CLI: nothing is opened. Press Return to finish.\033[0m")
+        wait("")
+    return True
+
+
+HELP = """Usage: claude [options] [command] [prompt]
+
+Fake Claude Code - no model, no network
+
+Arguments:
+  prompt                                Your prompt
+
+Options:
+  --add-dir <directories...>            More directories Claude can access
+  --disallowedTools, --disallowed-tools <tools...>
+      Comma or space-separated list of tool names to deny
+{chrome}  --effort <level>                      Effort level for the current session
+                                        ({efforts})
+  --fork-session                        When resuming, create a new session ID
+  -h, --help                            Display help for command
+  --model <model>                       Model for the current session
+  -n, --name <name>                     Set a display name for this session
+  --permission-mode <mode>              Permission mode to use for the session
+                                        (choices: {modes})
+  --plugin-dir <path>                   Load a plugin from a directory
+  -p, --print                           Print response and exit
+  -r, --resume [value]                  Resume a conversation by session ID
+  --session-id <uuid>                   Use a specific session ID
+  --settings <file-or-json>             Settings file or JSON string
+  -v, --version                         Output the version number
+
+Commands:
+  agents [options]                      Manage background agents
+  doctor                                Check the health of the installation
+  mcp                                   Configure and manage MCP servers
+  plugin|plugins                        Manage plugins
+  update|upgrade                        Check for updates and install if available
+"""
+
+KNOWN_HOOK_EVENTS = {
+    "SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest",
+    "PermissionDenied", "Notification", "Stop", "StopFailure", "SubagentStart", "SubagentStop", "PreCompact",
+    "PostCompact", "Elicitation", "ElicitationResult", "SessionEnd",
+}
+
+
+def capabilities():
+    """What FingerCode asks a Claude Code about itself: `--help`, the control protocol's first message,
+    `plugin validate`, `doctor`, `update`, and the one-prompt summary of an update. A version from 9.2.0
+    on answers with more, so that taking in an update can be tried: `update` moves 9.1.x to 9.2.0."""
+    newer = version_parts() >= NEWER
+    efforts = ["low", "medium", "high", "xhigh", "max"] + (["ultra"] if newer else [])
+    modes = ["acceptEdits", "auto", "bypassPermissions", "manual", "dontAsk", "plan"] + (["review"] if newer else [])
+    arguments = sys.argv[1:]
+    if "--help" in arguments or "-h" in arguments:
+        chrome = "" if newer else "  --chrome                              Turn on Claude in Chrome\n" \
+            "  --no-chrome                           Turn off Claude in Chrome\n"
+        print(HELP.format(
+            chrome=chrome, efforts=", ".join(efforts), modes=", ".join(f'"{mode}"' for mode in modes)))
+        return True
+    if arguments[:2] == ["plugin", "validate"]:
+        try:
+            with open(os.path.join(arguments[2], "hooks", "hooks.json")) as handle:
+                asked = json.load(handle).get("hooks", {})
+        except (OSError, ValueError, IndexError):
+            asked = {}
+        print(json.dumps({
+            "success": True,
+            "provides": {"hooks": [{"event": event} for event in asked if event in KNOWN_HOOK_EVENTS]},
+        }))
+        return True
+    if arguments[:1] == ["doctor"]:
+        print(f"Claude Code doctor\n\nRunning: native ({version_number()})\nConfig install method: native\n"
+              f"Auto-updates: enabled\nAuto-update channel: latest\n"
+              f"Last update attempt: success \u2192 {version_number()}")
+        return True
+    if arguments[:1] in (["update"], ["upgrade"]):
+        if os.environ.get("FAKE_CLAUDE_VERSION") or newer:
+            print(f"Claude Code is up to date ({version_number()})")
+            return True
+        before = version_number()
+        os.makedirs(os.path.dirname(version_file()), exist_ok=True)
+        with open(version_file(), "w") as handle:
+            handle.write("9.2.0")
+        # A real update replaces the executable; the fake shows it the same way, by its change date.
+        os.utime(os.path.realpath(__file__))
+        print(f"Current version: {before}\nChecking for updates to latest version...\n"
+              f"Successfully updated from {before} to version 9.2.0")
+        return True
+    if "-p" not in arguments:
+        return False
+    if option("--input-format") == "stream-json":
+        request = json.loads(sys.stdin.readline() or "{}")
+        models = [
+            {"value": "default", "displayName": "Default (recommended)", "description": "Opus 5.5 \u00b7 fake"},
+            {"value": "opus", "resolvedModel": "claude-opus-5-5", "displayName": "Opus 5.5",
+             "description": "For complex work and everyday tasks", "supportedEffortLevels": efforts,
+             "supportsFastMode": True, "supportsAutoMode": True},
+            {"value": "sonnet", "resolvedModel": "claude-sonnet-5-5", "displayName": "Sonnet 5.5",
+             "description": "Most efficient for simpler tasks", "supportedEffortLevels": efforts[:5]},
+            {"value": "haiku", "resolvedModel": "claude-haiku-5-5", "displayName": "Haiku 5.5",
+             "description": "Fastest for quick answers", "supportedEffortLevels": efforts[:5]},
+            {"value": "claude-opus-5", "resolvedModel": "claude-opus-5", "displayName": "Opus 5",
+             "description": "Best for everyday, complex tasks", "overflow": True,
+             "supportedEffortLevels": ["low", "medium", "high"]},
+        ]
+        commands = [
+            {"name": "clear", "description": "Start a new session with empty context", "builtin": True},
+            {"name": "compact", "description": "Free up context by summarizing the conversation so far"},
+            {"name": "model", "description": "Set the AI model"},
+            {"name": "usage", "description": "Show plan usage limits"},
+            {"name": "__internal", "description": "Not for people"},
+        ]
+        if newer:
+            models.insert(1, {"value": "nova", "resolvedModel": "claude-nova-1", "displayName": "Nova 1",
+                              "description": "A made-up model that came with the update",
+                              "supportedEffortLevels": efforts, "supportsAutoMode": True})
+            commands.append({"name": "recap-day", "description": "Sum up what the sessions did today"})
+        print(json.dumps({"type": "control_response", "response": {
+            "subtype": "success", "request_id": request.get("request_id"),
+            "response": {"models": models, "commands": commands, "claude_code_version": version_number(),
+                         "account": {"email": "nobody@example.com"}},
+        }}))
+        return True
+    if option("--output-format") == "json":
+        asked = sys.stdin.read()
+        print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "", "structured_output": {
+            "headline": "The fake update adds a model, an effort level and a permission mode.",
+            "highlights": [
+                {"kind": "new", "title": "Nova 1", "detail": "A made-up model. Choose it with `--model nova`."},
+                {"kind": "attention", "title": "--chrome is gone",
+                 "detail": f"The fake no longer takes it. The prompt was {len(asked)} characters long."},
+            ],
+            "explanations": [
+                {"subject": "effort", "name": "ultra", "text": "Made-up level above max, for trying the app."},
+                {"subject": "mode", "name": "review", "text": "Made-up mode: every change waits for a review."},
+                {"subject": "mode", "name": "not-a-mode", "text": "Must be dropped by the app."},
+            ],
+        }}))
+        return True
+    return False
+
+
+def main():
+    if background() or mcp() or capabilities():
+        return
+    if "--version" in sys.argv or "-v" in sys.argv:
+        say(VERSION)
+        return
+    session = Session()
+    say(f"\033[1mfake Claude Code\033[0m  session {session.session_id}\n\033[2mNo model, no network. "
+        "Try: /perm /ask /plan /elicit /sub /bg /fail /interrupt /long 5 /clear /exit\033[0m\n")
+    session.fire("SessionStart", source="resume" if option("--resume") else "startup", model="fake-model")
+    session.show_status_line()
+    reason = "prompt_input_exit"
+    ide = IDELink.connect()
+    first = initial_prompt()
+    if first:
+        say(f"\033[1m>\033[0m {first}")
+        session.turn(first)
+    while True:
+        try:
+            prompt = input("\033[1m>\033[0m ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not prompt:
+            continue
+        if prompt == "/exit":
+            break
+        if prompt == "/clear":
+            session.fire("SessionEnd", reason="clear")
+            session.session_id = str(uuid.uuid4())
+            session.fire("SessionStart", source="clear", model="fake-model")
+            say(f"\033[2mNew session {session.session_id}\033[0m\n")
+            continue
+        command, _, value = prompt.partition(" ")
+        if command == "/ide":
+            say("\033[2mIDE connected\033[0m\n" if ide else "\033[2mNo IDE connected\033[0m\n")
+            continue
+        if command == "/touch" and len(value.split()) > 1:
+            # "/touch <seconds> <file>...": holds each file with a tool for that long, Edit and Read in turn.
+            seconds, *paths = value.split()
+            session.fire("UserPromptSubmit", prompt=prompt)
+            for index, path in enumerate(paths):
+                session.tool("Read" if index % 2 else "Edit", {"file_path": os.path.abspath(path)},
+                             seconds=float(seconds))
+            session.stop("Touched.")
+            continue
+        if command == "/edit" and value.strip():
+            propose_edit(ide, os.path.abspath(value.strip()))
+            continue
+        if command in ("/model", "/effort", "/rename") and value.strip():
+            if command == "/model":
+                session.model = value.strip()
+            elif command == "/effort":
+                session.effort = value.strip()
+            else:
+                session.title = value.strip()
+                sys.stdout.write(f"\033]0;{session.title}\007")
+            say(f"\033[2m{command[1:]} set to {value.strip()}\033[0m\n")
+            session.show_status_line()
+            continue
+        session.turn(prompt)
+    session.fire("SessionEnd", reason=reason)
+
+
+def propose_edit(ide, path):
+    if not ide:
+        say("\033[2mNo IDE connected\033[0m\n")
+        return
+    try:
+        with open(path) as file:
+            old = file.read()
+    except OSError:
+        old = ""
+    say(f"\033[2mProposed a change to {os.path.basename(path)}; waiting for the answer\033[0m")
+    accepted = ide.propose(path, old + "// A line added by the fake session.\n")
+    if accepted is None:
+        say("\033[2mThe change was rejected\033[0m\n")
+        return
+    with open(path, "w") as file:
+        file.write(accepted)
+    say("\033[2mThe change was accepted and written\033[0m\n")
+
+
+if __name__ == "__main__":
+    main()

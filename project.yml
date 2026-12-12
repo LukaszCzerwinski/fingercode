@@ -1,0 +1,96 @@
+name: FingerCode
+options:
+  bundleIdPrefix: dev.onefinger
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    DEAD_CODE_STRIPPING: YES
+packages:
+  FingerCodeKit:
+    path: Packages/FingerCodeKit
+targets:
+  FingerCode:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: [Info.plist]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FingerCode
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "© 2026 onefinger.dev"
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.onefinger.fingercode.reference
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [fingercode]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Folder
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.folder]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: dev.onefinger.fingercode.tab
+            UTTypeDescription: FingerCode editor tab
+            UTTypeConformsTo: [public.data]
+    dependencies:
+      - target: fingercode-hook
+        embed: true
+        link: false
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - package: FingerCodeKit
+        product: FingerCodeCore
+      - package: FingerCodeKit
+        product: DesignSystem
+      - package: FingerCodeKit
+        product: TerminalKit
+      - package: FingerCodeKit
+        product: ClaudeBridge
+      - package: FingerCodeKit
+        product: GitKit
+      - package: FingerCodeKit
+        product: FileSystemKit
+      - package: FingerCodeKit
+        product: EditorKit
+      - package: FingerCodeKit
+        product: SearchKit
+      - package: FingerCodeKit
+        product: LanguageServerKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.onefinger.fingercode
+        PRODUCT_NAME: FingerCode
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+  fingercode-hook:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Hook
+    settings:
+      base:
+        PRODUCT_NAME: fingercode-hook
+        PRODUCT_BUNDLE_IDENTIFIER: dev.onefinger.fingercode.hook
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        SKIP_INSTALL: YES
+        SWIFT_OPTIMIZATION_LEVEL: "-O"

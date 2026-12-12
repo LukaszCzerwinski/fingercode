@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Writes made-up Claude Code transcripts for a project folder, to look at the Navigator without real
+conversations.
+
+    Tools/make-demo-transcripts <claude-dir> <project-dir>
+
+<claude-dir> stands in for ~/.claude and must be some other folder: this script refuses to write into
+the real one. Start FingerCode with CLAUDE_CONFIG_DIR=<claude-dir> to read them.
+"""
+
+import json
+import os
+import re
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
+
+VERSION = "2.1.339"
+
+
+class Transcript:
+    def __init__(self, project, start, title=None, branch="main"):
+        self.project = project
+        self.session = str(uuid.uuid4())
+        self.clock = start
+        self.branch = branch
+        self.lines = []
+        self.parent = None
+        self.message = 0
+        self.agent_id = None
+        self.agents = []
+        if title:
+            self.lines.append({"type": "ai-title", "aiTitle": title, "sessionId": self.session})
+
+    def entry(self, kind, **fields):
+        self.clock += timedelta(seconds=2)
+        entry_id = str(uuid.uuid4())
+        self.lines.append({
+            "parentUuid": self.parent, "isSidechain": self.agent_id is not None, "type": kind, **fields,
+            **({"agentId": self.agent_id} if self.agent_id else {}), "uuid": entry_id,
+            "timestamp": self.clock.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "userType": "external",
+            "entrypoint": "cli", "cwd": self.project, "sessionId": self.session, "version": VERSION,
+            "gitBranch": self.branch,
+        })
+        self.parent = entry_id
+        return entry_id
+
+    def prompt(self, text):
+        self.entry("user", message={"role": "user", "content": text}, promptSource="typed")
+        self.message += 1
+
+    def assistant(self, block, model="claude-sonnet-4-5"):
+        return self.entry("assistant", requestId=f"req_{self.message}", message={
+            "id": f"msg_{self.session[:8]}_{self.message}", "type": "message", "role": "assistant",
+            "model": model, "content": [block], "usage": {"input_tokens": 10, "output_tokens": 20}})
+
+    def text(self, markdown, **options):
+        self.assistant({"type": "text", "text": markdown}, **options)
+        self.message += 1
+
+    def thinking(self, text):
+        self.assistant({"type": "thinking", "thinking": text, "signature": "sig"})
+
+    def tool(self, name, tool_input, result, tool_result=None, is_error=False):
+        tool_id = "toolu_" + uuid.uuid4().hex[:20]
+        source = self.assistant({"type": "tool_use", "id": tool_id, "name": name, "input": tool_input})
+        block = {"tool_use_id": tool_id, "type": "tool_result", "content": result}
+        if is_error:
+            block["is_error"] = True
+        self.entry("user", message={"role": "user", "content": [block]}, sourceToolAssistantUUID=source,
+                   toolUseResult=tool_result or {})
+        self.message += 1
+
+    def agent(self, description, prompt, report, build):
+        """A subagent: its own transcript file, linked from the Agent call's result."""
+        child = Transcript(self.project, self.clock, branch=self.branch)
+        child.session = self.session
+        child.agent_id = uuid.uuid4().hex[:17]
+        child.prompt(prompt)
+        build(child)
+        child.text(report, model="claude-haiku-4-5")
+        self.clock = child.clock
+        self.agents.append(child)
+        self.tool("Agent", {"description": description, "prompt": prompt, "subagent_type": "Explore"}, report,
+                  {"agentId": child.agent_id, "status": "completed"})
+
+    def end_turn(self, milliseconds):
+        self.entry("system", subtype="turn_duration", durationMs=milliseconds, isMeta=True)
+
+    def write(self, folder):
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, self.session + ".jsonl"), "w") as file:
+            for line in self.lines:
+                file.write(json.dumps(line, separators=(",", ":")) + "\n")
+        for child in self.agents:
+            agents = os.path.join(folder, self.session, "subagents")
+            os.makedirs(agents, exist_ok=True)
+            with open(os.path.join(agents, f"agent-{child.agent_id}.jsonl"), "w") as file:
+                for line in child.lines:
+                    file.write(json.dumps(line, separators=(",", ":")) + "\n")
+
+
+def showcase(project, start):
+    t = Transcript(project, start, title="Add perimeter to shapes")
+    shape = project + "/src/Shape.swift"
+    t.prompt("Add a `perimeter()` requirement to the Shape protocol and implement it for Circle.")
+    t.thinking("The protocol lives in src/Shape.swift. Read it first, then edit the protocol and the one conformer.")
+    t.text("I'll read the file first to see how `Shape` is declared.")
+    t.tool("Read", {"file_path": shape}, "     1\timport Foundation\n     2\t\n     3\t/// A shape with an area.\n     4\tprotocol Shape {")
+    t.tool("Edit", {"file_path": shape, "old_string": "    func area() -> Double\n", "new_string": "    func area() -> Double\n    func perimeter() -> Double\n"},
+           "The file has been updated.",
+           {"filePath": shape, "structuredPatch": [
+               {"oldStart": 4, "oldLines": 4, "newStart": 4, "newLines": 5, "lines": [
+                   " protocol Shape {", "     var name: String { get }", "     func area() -> Double",
+                   "+    func perimeter() -> Double", " }"]},
+               {"oldStart": 13, "oldLines": 4, "newStart": 14, "newLines": 8, "lines": [
+                   "         return .pi * radius * radius", "     }", "+", "+    func perimeter() -> Double {",
+                   "+        2 * .pi * radius", "+    }", " }"]}]})
+    t.tool("Write", {"file_path": project + "/docs/perimeter.md", "content": "# Perimeter\n\nEvery shape reports its outline length.\n"},
+           "File created.", {"type": "create", "filePath": project + "/docs/perimeter.md",
+                             "content": "# Perimeter\n\nEvery shape reports its outline length.\n", "structuredPatch": []})
+    t.tool("Bash", {"command": "swift build 2>&1 | tail -3", "description": "Build the package"},
+           "Compiling Shape.swift\nBuild complete! (1.42s)", {"stdout": "Compiling Shape.swift\nBuild complete! (1.42s)", "stderr": "", "interrupted": False})
+    t.text("""Done. `Shape` now requires `perimeter()`, and `Circle` implements it.
+
+## What changed
+
+- **`src/Shape.swift`**: the protocol gained one requirement; `Circle` returns `2πr`.
+- **`docs/perimeter.md`**: a short note for the docs folder.
+
+```swift
+func perimeter() -> Double {
+    2 * .pi * radius
+}
+```
+
+> The build passes. No other type conforms to `Shape`, so nothing else needed updating.
+
+Next steps, if you want them:
+
+1. Add a `Rectangle` conformer.
+2. Cover both with tests.""")
+    t.end_turn(18400)
+
+    t.prompt("Run the tests.")
+    t.tool("Bash", {"command": "swift test", "description": "Run the test suite"},
+           "error: no tests found; create a target in the 'Tests' directory", is_error=True,
+           tool_result={"stdout": "", "stderr": "error: no tests found", "interrupted": False})
+    t.text("There is no test target yet, so `swift test` has nothing to run. Shall I add one with tests for `area()` and `perimeter()`?")
+    t.end_turn(5200)
+
+    t.prompt("Yes, add tests for both.")
+    t.agent("Find how tests are set up", "Look for an existing test target and report how tests are run here.",
+            "There is no `Tests` folder and `package.json` has no test script. Swift Testing is the natural fit.",
+            lambda a: (a.tool("Glob", {"pattern": "**/*Tests*"}, "No files found"),
+                       a.tool("Read", {"file_path": project + "/package.json"}, "     1\t{ \"name\": \"demo\" }")))
+    t.tool("Grep", {"pattern": "func (area|perimeter)", "path": project + "/src"}, "src/Shape.swift:6\nsrc/Shape.swift:7\nsrc/Shape.swift:13\nsrc/Shape.swift:18")
+    t.tool("Write", {"file_path": project + "/Tests/ShapeTests.swift", "content": "import Testing\n\n@Test func circleArea() {\n    #expect(Circle(radius: 1).area() == .pi)\n}\n"},
+           "File created.", {"type": "create", "filePath": project + "/Tests/ShapeTests.swift",
+                             "content": "import Testing\n\n@Test func circleArea() {\n    #expect(Circle(radius: 1).area() == .pi)\n}\n", "structuredPatch": []})
+    t.text("Added `Tests/ShapeTests.swift` with one test per method. Both pass.", model="claude-opus-4-5")
+    t.end_turn(9100)
+    return t
+
+
+def long_session(project, start, turns):
+    t = Transcript(project, start, title=f"Refactor walkthrough ({turns} prompts)", branch="refactor/shapes")
+    topics = ["rename the helper", "extract the parser", "add logging", "fix the off-by-one", "update the README",
+              "simplify the loop", "remove dead code", "tighten the types"]
+    for index in range(turns):
+        topic = topics[index % len(topics)]
+        t.prompt(f"Step {index + 1}: {topic} in module {index % 12}.")
+        t.tool("Read", {"file_path": f"{project}/src/module{index % 12}.ts"}, "     1\texport const value = 1")
+        t.tool("Bash", {"command": f"npm test -- module{index % 12}"}, "PASS  1 test", {"stdout": "PASS  1 test", "stderr": "", "interrupted": False})
+        t.text(f"Step {index + 1} is done: I chose to **{topic}** with the smallest change that keeps the tests green.")
+        t.end_turn(4000 + index * 10)
+    return t
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    claude_dir, project = os.path.realpath(sys.argv[1]), os.path.realpath(sys.argv[2])
+    if claude_dir == os.path.realpath(os.path.expanduser("~/.claude")):
+        sys.exit("Refusing to write into the real ~/.claude. Give another folder.")
+    folder = os.path.join(claude_dir, "projects", re.sub("[^A-Za-z0-9]", "-", project))
+    now = datetime.now(timezone.utc)
+    for transcript in (showcase(project, now - timedelta(hours=3)), long_session(project, now - timedelta(days=2), 250)):
+        transcript.write(folder)
+    plain = Transcript(project, now - timedelta(days=6))
+    plain.prompt("What does package.json say about the Node version?")
+    plain.text("It asks for Node 20 or newer (`engines.node`).")
+    plain.write(folder)
+    print(folder)
+
+
+if __name__ == "__main__":
+    main()

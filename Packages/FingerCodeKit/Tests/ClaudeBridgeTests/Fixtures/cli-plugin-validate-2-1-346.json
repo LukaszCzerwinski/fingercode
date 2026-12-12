@@ -1,0 +1,320 @@
+{
+  "success": true,
+  "strict": false,
+  "target": "/tmp/claude-code-check/hook-check/.claude-plugin/plugin.json",
+  "manifest": {
+    "file": "/tmp/claude-code-check/hook-check/.claude-plugin/plugin.json",
+    "type": "plugin",
+    "errors": [],
+    "warnings": [
+      {
+        "path": "author",
+        "message": "No author information provided. Consider adding author details for plugin attribution",
+        "code": null
+      }
+    ],
+    "notes": [],
+    "gatingHooks": [],
+    "wasm": [],
+    "modules": []
+  },
+  "contents": [],
+  "provides": {
+    "modules": [],
+    "hooks": [
+      {
+        "event": "Elicitation",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "Elicitation"
+        ]
+      },
+      {
+        "event": "ElicitationResult",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "ElicitationResult"
+        ]
+      },
+      {
+        "event": "Notification",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "Notification"
+        ]
+      },
+      {
+        "event": "PermissionDenied",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PermissionDenied"
+        ]
+      },
+      {
+        "event": "PermissionRequest",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PermissionRequest"
+        ]
+      },
+      {
+        "event": "PostCompact",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PostCompact"
+        ]
+      },
+      {
+        "event": "PostToolUse",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PostToolUse"
+        ]
+      },
+      {
+        "event": "PostToolUseFailure",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PostToolUseFailure"
+        ]
+      },
+      {
+        "event": "PreCompact",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PreCompact"
+        ]
+      },
+      {
+        "event": "PreToolUse",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "PreToolUse"
+        ]
+      },
+      {
+        "event": "SessionEnd",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "SessionEnd"
+        ]
+      },
+      {
+        "event": "SessionStart",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "SessionStart"
+        ]
+      },
+      {
+        "event": "Stop",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "Stop"
+        ]
+      },
+      {
+        "event": "StopFailure",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "StopFailure"
+        ]
+      },
+      {
+        "event": "SubagentStart",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "SubagentStart"
+        ]
+      },
+      {
+        "event": "SubagentStop",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "SubagentStop"
+        ]
+      },
+      {
+        "event": "UserPromptSubmit",
+        "type": "command",
+        "command": "/usr/bin/true",
+        "args": [
+          "UserPromptSubmit"
+        ]
+      }
+    ],
+    "mcpServers": [],
+    "lspServers": [],
+    "monitors": [],
+    "skills": [],
+    "commands": [],
+    "agents": [],
+    "outputStyles": [],
+    "themes": [],
+    "workflows": [],
+    "bin": []
+  },
+  "hosts": {
+    "named": [],
+    "unread": [
+      {
+        "kind": "hooks",
+        "name": "Elicitation",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "ElicitationResult",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "Notification",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PermissionDenied",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PermissionRequest",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PostCompact",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PostToolUse",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PostToolUseFailure",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PreCompact",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "PreToolUse",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "SessionEnd",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "SessionStart",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "Stop",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "StopFailure",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "SubagentStart",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "SubagentStop",
+        "reason": "process"
+      },
+      {
+        "kind": "hooks",
+        "name": "UserPromptSubmit",
+        "reason": "process"
+      }
+    ],
+    "declared": {
+      "plugin": false,
+      "servers": []
+    }
+  },
+  "runs": {
+    "mcpServerEnv": [],
+    "mcpHeadersHelpers": [],
+    "mcpBundlesNotListed": [],
+    "lspServerEnv": [],
+    "skillHooks": [],
+    "inlineShell": [],
+    "subagentStatusLine": [],
+    "optionDefaults": []
+  },
+  "advice": [],
+  "directory": {
+    "profile": null,
+    "findings": [
+      {
+        "code": "README_MISSING",
+        "title": "README missing",
+        "severity": "error",
+        "blocking": true,
+        "hold": false,
+        "file": "README.md",
+        "field": "",
+        "message": "This plugin has no README.md. People who install it and the directory's automated review read the README to learn what it does; the first line of a README in the plugin folder also stands in as the listing summary when plugin.json has no description.",
+        "fix": "Add a README.md to the plugin folder describing what the plugin does, how to use it, and any setup it needs, in at least 40 words. A README at the repository root also counts for a plugin in a sub-folder."
+      },
+      {
+        "code": "LICENSE_MISSING",
+        "title": "License missing",
+        "severity": "error",
+        "blocking": true,
+        "hold": false,
+        "file": "LICENSE",
+        "field": "",
+        "message": "This plugin has no LICENSE file and plugin.json has no `license`. The directory requires one of them.",
+        "fix": "Add a LICENSE file to the plugin folder, or set `license` (an SPDX id) in plugin.json. A LICENSE at the repository root also counts for a plugin in a sub-folder."
+      },
+      {
+        "code": "ICON_MISSING",
+        "title": "No icon",
+        "severity": "warning",
+        "blocking": false,
+        "hold": false,
+        "file": ".claude-plugin/plugin.json",
+        "field": "icon",
+        "message": "No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.",
+        "fix": "Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon."
+      }
+    ],
+    "undecided": [],
+    "incomplete": false,
+    "failure": null,
+    "notes": []
+  }
+}

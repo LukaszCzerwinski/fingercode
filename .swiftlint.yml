@@ -1,0 +1,25 @@
+included:
+  - App
+  - Packages/FingerCodeKit/Sources
+  - Packages/FingerCodeKit/Tests
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+  - todo
+  - optional_data_string_conversion # lossy decoding of tool output is intentional
+line_length:
+  warning: 120
+  error: 160
+identifier_name:
+  min_length: 1
+cyclomatic_complexity:
+  warning: 15
+  error: 20
+nesting:
+  type_level: 2
+large_tuple:
+  warning: 3
+  error: 4
+function_parameter_count:
+  warning: 6
+  error: 8

@@ -1,0 +1,715 @@
+run1	NOTE	A	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run1	RESULT	A	load.swift.100.controller_init	4.394	ms
+run1	RESULT	A	load.swift.100.first_layout_total	133.656	ms
+run1	RESULT	A	highlight.swift.100.setup_to_first_visible_highlight	140.730	ms
+run1	RESULT	A	highlight.swift.100.load_start_to_first_visible_highlight_drawn	150.685	ms
+run1	RESULT	A	memory.swift.100.resident	117.172	MiB
+run1	RESULT	A	memory.swift.100.footprint	48.376	MiB
+run2	NOTE	A	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run2	RESULT	A	load.swift.100.controller_init	2.998	ms
+run2	RESULT	A	load.swift.100.first_layout_total	141.477	ms
+run2	RESULT	A	highlight.swift.100.setup_to_first_visible_highlight	152.894	ms
+run2	RESULT	A	highlight.swift.100.load_start_to_first_visible_highlight_drawn	161.524	ms
+run2	RESULT	A	memory.swift.100.resident	117.594	MiB
+run2	RESULT	A	memory.swift.100.footprint	48.282	MiB
+run3	NOTE	A	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run3	RESULT	A	load.swift.100.controller_init	2.517	ms
+run3	RESULT	A	load.swift.100.first_layout_total	119.503	ms
+run3	RESULT	A	highlight.swift.100.setup_to_first_visible_highlight	119.776	ms
+run3	RESULT	A	highlight.swift.100.load_start_to_first_visible_highlight_drawn	127.171	ms
+run3	RESULT	A	memory.swift.100.resident	116.984	MiB
+run3	RESULT	A	memory.swift.100.footprint	48.157	MiB
+run1	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	A	load.swift.10000.controller_init	6.360	ms
+run1	RESULT	A	load.swift.10000.first_layout_total	150.531	ms
+run1	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	275.752	ms
+run1	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	293.171	ms
+run1	RESULT	A	memory.swift.10000.resident	141.281	MiB
+run1	RESULT	A	memory.swift.10000.footprint	72.157	MiB
+run2	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run2	RESULT	A	load.swift.10000.controller_init	7.470	ms
+run2	RESULT	A	load.swift.10000.first_layout_total	168.569	ms
+run2	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	297.321	ms
+run2	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	317.692	ms
+run2	RESULT	A	memory.swift.10000.resident	141.375	MiB
+run2	RESULT	A	memory.swift.10000.footprint	72.267	MiB
+run3	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run3	RESULT	A	load.swift.10000.controller_init	7.181	ms
+run3	RESULT	A	load.swift.10000.first_layout_total	175.659	ms
+run3	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	300.134	ms
+run3	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	320.968	ms
+run3	RESULT	A	memory.swift.10000.resident	141.375	MiB
+run3	RESULT	A	memory.swift.10000.footprint	72.298	MiB
+run1	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run1	RESULT	A	load.swift.50000.controller_init	23.154	ms
+run1	RESULT	A	load.swift.50000.first_layout_total	205.253	ms
+run1	RESULT	A	highlight.swift.50000.setup_to_first_visible_highlight	816.653	ms
+run1	RESULT	A	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	867.678	ms
+run1	RESULT	A	memory.swift.50000.resident	230.422	MiB
+run1	RESULT	A	memory.swift.50000.footprint	161.360	MiB
+run2	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run2	RESULT	A	load.swift.50000.controller_init	25.208	ms
+run2	RESULT	A	load.swift.50000.first_layout_total	201.001	ms
+run2	RESULT	A	highlight.swift.50000.setup_to_first_visible_highlight	805.838	ms
+run2	RESULT	A	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	861.629	ms
+run2	RESULT	A	memory.swift.50000.resident	229.625	MiB
+run2	RESULT	A	memory.swift.50000.footprint	160.532	MiB
+run3	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run3	RESULT	A	load.swift.50000.controller_init	25.686	ms
+run3	RESULT	A	load.swift.50000.first_layout_total	197.840	ms
+run3	RESULT	A	highlight.swift.50000.setup_to_first_visible_highlight	804.129	ms
+run3	RESULT	A	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	859.962	ms
+run3	RESULT	A	memory.swift.50000.resident	229.609	MiB
+run3	RESULT	A	memory.swift.50000.footprint	160.564	MiB
+run1	NOTE	A	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run1	RESULT	A	load.swift.200000.controller_init	87.498	ms
+run1	RESULT	A	load.swift.200000.first_layout_total	351.716	ms
+run1	RESULT	A	highlight.swift.200000.setup_to_first_visible_highlight	2729.808	ms
+run1	RESULT	A	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	2903.896	ms
+run1	RESULT	A	memory.swift.200000.resident	567.531	MiB
+run1	RESULT	A	memory.swift.200000.footprint	500.517	MiB
+run2	NOTE	A	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run2	RESULT	A	load.swift.200000.controller_init	83.211	ms
+run2	RESULT	A	load.swift.200000.first_layout_total	373.091	ms
+run2	RESULT	A	highlight.swift.200000.setup_to_first_visible_highlight	2783.924	ms
+run2	RESULT	A	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	2951.094	ms
+run2	RESULT	A	memory.swift.200000.resident	566.828	MiB
+run2	RESULT	A	memory.swift.200000.footprint	493.704	MiB
+run3	NOTE	A	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run3	RESULT	A	load.swift.200000.controller_init	83.588	ms
+run3	RESULT	A	load.swift.200000.first_layout_total	370.906	ms
+run3	RESULT	A	highlight.swift.200000.setup_to_first_visible_highlight	2828.645	ms
+run3	RESULT	A	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	2999.679	ms
+run3	RESULT	A	memory.swift.200000.resident	567.078	MiB
+run3	RESULT	A	memory.swift.200000.footprint	493.939	MiB
+run1	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run1	RESULT	A	load.typescript.10000.controller_init	5.694	ms
+run1	RESULT	A	load.typescript.10000.first_layout_total	136.443	ms
+run1	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	274.650	ms
+run1	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	291.036	ms
+run1	RESULT	A	memory.typescript.10000.resident	132.797	MiB
+run1	RESULT	A	memory.typescript.10000.footprint	63.407	MiB
+run2	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run2	RESULT	A	load.typescript.10000.controller_init	7.249	ms
+run2	RESULT	A	load.typescript.10000.first_layout_total	166.810	ms
+run2	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	308.529	ms
+run2	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	329.197	ms
+run2	RESULT	A	memory.typescript.10000.resident	133.172	MiB
+run2	RESULT	A	memory.typescript.10000.footprint	61.001	MiB
+run3	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run3	RESULT	A	load.typescript.10000.controller_init	7.056	ms
+run3	RESULT	A	load.typescript.10000.first_layout_total	177.310	ms
+run3	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	316.456	ms
+run3	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	336.964	ms
+run3	RESULT	A	memory.typescript.10000.resident	132.859	MiB
+run3	RESULT	A	memory.typescript.10000.footprint	63.454	MiB
+run1	NOTE	A	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run1	RESULT	A	load.typescript.50000.controller_init	22.470	ms
+run1	RESULT	A	load.typescript.50000.first_layout_total	185.851	ms
+run1	RESULT	A	highlight.typescript.50000.setup_to_first_visible_highlight	886.788	ms
+run1	RESULT	A	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	937.261	ms
+run1	RESULT	A	memory.typescript.50000.resident	205.781	MiB
+run1	RESULT	A	memory.typescript.50000.footprint	137.907	MiB
+run2	NOTE	A	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run2	RESULT	A	load.typescript.50000.controller_init	22.075	ms
+run2	RESULT	A	load.typescript.50000.first_layout_total	188.409	ms
+run2	RESULT	A	highlight.typescript.50000.setup_to_first_visible_highlight	894.014	ms
+run2	RESULT	A	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	943.556	ms
+run2	RESULT	A	memory.typescript.50000.resident	205.625	MiB
+run2	RESULT	A	memory.typescript.50000.footprint	137.798	MiB
+run3	NOTE	A	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run3	RESULT	A	load.typescript.50000.controller_init	22.421	ms
+run3	RESULT	A	load.typescript.50000.first_layout_total	188.111	ms
+run3	RESULT	A	highlight.typescript.50000.setup_to_first_visible_highlight	883.358	ms
+run3	RESULT	A	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	933.937	ms
+run3	RESULT	A	memory.typescript.50000.resident	205.688	MiB
+run3	RESULT	A	memory.typescript.50000.footprint	137.892	MiB
+run1	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	A	load.swift.10000.controller_init	6.200	ms
+run1	RESULT	A	load.swift.10000.first_layout_total	162.703	ms
+run1	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	295.914	ms
+run1	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	313.602	ms
+run1	RESULT	A	memory.swift.10000.resident	141.422	MiB
+run1	RESULT	A	memory.swift.10000.footprint	72.345	MiB
+run1	RESULT	A	typing.swift.10000.edit_to_display.median	4.644	ms
+run1	RESULT	A	typing.swift.10000.edit_to_display.p95	6.241	ms
+run1	RESULT	A	typing.swift.10000.edit_to_display.max	12.094	ms
+run1	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.median	4.658	ms
+run1	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.p95	6.255	ms
+run1	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run1	RESULT	A	highlight.swift.10000.incremental_apply_edit.median	0.827	ms
+run1	RESULT	A	highlight.swift.10000.incremental_apply_edit.p95	1.138	ms
+run1	RESULT	A	highlight.swift.10000.incremental_query.median	0.065	ms
+run1	RESULT	A	highlight.swift.10000.incremental_query.p95	0.155	ms
+run2	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run2	RESULT	A	load.swift.10000.controller_init	6.058	ms
+run2	RESULT	A	load.swift.10000.first_layout_total	154.232	ms
+run2	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	285.196	ms
+run2	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	302.145	ms
+run2	RESULT	A	memory.swift.10000.resident	141.250	MiB
+run2	RESULT	A	memory.swift.10000.footprint	72.126	MiB
+run2	RESULT	A	typing.swift.10000.edit_to_display.median	4.645	ms
+run2	RESULT	A	typing.swift.10000.edit_to_display.p95	6.546	ms
+run2	RESULT	A	typing.swift.10000.edit_to_display.max	18.933	ms
+run2	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.median	4.659	ms
+run2	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.p95	6.560	ms
+run2	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run2	RESULT	A	highlight.swift.10000.incremental_apply_edit.median	0.831	ms
+run2	RESULT	A	highlight.swift.10000.incremental_apply_edit.p95	1.047	ms
+run2	RESULT	A	highlight.swift.10000.incremental_query.median	0.064	ms
+run2	RESULT	A	highlight.swift.10000.incremental_query.p95	0.143	ms
+run3	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run3	RESULT	A	load.swift.10000.controller_init	5.880	ms
+run3	RESULT	A	load.swift.10000.first_layout_total	142.311	ms
+run3	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	264.202	ms
+run3	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	280.474	ms
+run3	RESULT	A	memory.swift.10000.resident	141.391	MiB
+run3	RESULT	A	memory.swift.10000.footprint	72.313	MiB
+run3	RESULT	A	typing.swift.10000.edit_to_display.median	4.875	ms
+run3	RESULT	A	typing.swift.10000.edit_to_display.p95	6.451	ms
+run3	RESULT	A	typing.swift.10000.edit_to_display.max	17.437	ms
+run3	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.median	4.888	ms
+run3	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.p95	6.467	ms
+run3	RESULT	A	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run3	RESULT	A	highlight.swift.10000.incremental_apply_edit.median	0.898	ms
+run3	RESULT	A	highlight.swift.10000.incremental_apply_edit.p95	1.049	ms
+run3	RESULT	A	highlight.swift.10000.incremental_query.median	0.065	ms
+run3	RESULT	A	highlight.swift.10000.incremental_query.p95	0.149	ms
+run1	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run1	RESULT	A	load.typescript.10000.controller_init	5.632	ms
+run1	RESULT	A	load.typescript.10000.first_layout_total	138.124	ms
+run1	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	284.770	ms
+run1	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	300.859	ms
+run1	RESULT	A	memory.typescript.10000.resident	132.906	MiB
+run1	RESULT	A	memory.typescript.10000.footprint	63.501	MiB
+run1	RESULT	A	typing.typescript.10000.edit_to_display.median	4.398	ms
+run1	RESULT	A	typing.typescript.10000.edit_to_display.p95	6.320	ms
+run1	RESULT	A	typing.typescript.10000.edit_to_display.max	16.120	ms
+run1	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.median	4.423	ms
+run1	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.p95	6.341	ms
+run1	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run1	RESULT	A	highlight.typescript.10000.incremental_apply_edit.median	0.673	ms
+run1	RESULT	A	highlight.typescript.10000.incremental_apply_edit.p95	1.111	ms
+run1	RESULT	A	highlight.typescript.10000.incremental_query.median	0.057	ms
+run1	RESULT	A	highlight.typescript.10000.incremental_query.p95	0.222	ms
+run2	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run2	RESULT	A	load.typescript.10000.controller_init	5.709	ms
+run2	RESULT	A	load.typescript.10000.first_layout_total	134.565	ms
+run2	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	274.758	ms
+run2	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	291.427	ms
+run2	RESULT	A	memory.typescript.10000.resident	132.922	MiB
+run2	RESULT	A	memory.typescript.10000.footprint	63.501	MiB
+run2	RESULT	A	typing.typescript.10000.edit_to_display.median	4.383	ms
+run2	RESULT	A	typing.typescript.10000.edit_to_display.p95	5.211	ms
+run2	RESULT	A	typing.typescript.10000.edit_to_display.max	10.993	ms
+run2	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.median	4.400	ms
+run2	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.p95	5.221	ms
+run2	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run2	RESULT	A	highlight.typescript.10000.incremental_apply_edit.median	0.672	ms
+run2	RESULT	A	highlight.typescript.10000.incremental_apply_edit.p95	1.101	ms
+run2	RESULT	A	highlight.typescript.10000.incremental_query.median	0.033	ms
+run2	RESULT	A	highlight.typescript.10000.incremental_query.p95	0.229	ms
+run3	NOTE	A	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run3	RESULT	A	load.typescript.10000.controller_init	5.613	ms
+run3	RESULT	A	load.typescript.10000.first_layout_total	134.437	ms
+run3	RESULT	A	highlight.typescript.10000.setup_to_first_visible_highlight	274.964	ms
+run3	RESULT	A	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	291.023	ms
+run3	RESULT	A	memory.typescript.10000.resident	132.938	MiB
+run3	RESULT	A	memory.typescript.10000.footprint	63.485	MiB
+run3	RESULT	A	typing.typescript.10000.edit_to_display.median	4.455	ms
+run3	RESULT	A	typing.typescript.10000.edit_to_display.p95	6.283	ms
+run3	RESULT	A	typing.typescript.10000.edit_to_display.max	13.698	ms
+run3	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.median	4.474	ms
+run3	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.p95	6.301	ms
+run3	RESULT	A	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run3	RESULT	A	highlight.typescript.10000.incremental_apply_edit.median	0.687	ms
+run3	RESULT	A	highlight.typescript.10000.incremental_apply_edit.p95	1.138	ms
+run3	RESULT	A	highlight.typescript.10000.incremental_query.median	0.052	ms
+run3	RESULT	A	highlight.typescript.10000.incremental_query.p95	0.230	ms
+run1	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run1	RESULT	A	load.swift.50000.controller_init	21.739	ms
+run1	RESULT	A	load.swift.50000.first_layout_total	177.066	ms
+run1	RESULT	A	memory.swift.50000.resident	228.438	MiB
+run1	RESULT	A	memory.swift.50000.footprint	160.876	MiB
+run1	RESULT	A	typing.swift.50000.edit_to_display.median	4.003	ms
+run1	RESULT	A	typing.swift.50000.edit_to_display.p95	5.726	ms
+run1	RESULT	A	typing.swift.50000.edit_to_display.max	18.048	ms
+run2	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run2	RESULT	A	load.swift.50000.controller_init	21.595	ms
+run2	RESULT	A	load.swift.50000.first_layout_total	178.727	ms
+run2	RESULT	A	memory.swift.50000.resident	228.500	MiB
+run2	RESULT	A	memory.swift.50000.footprint	160.876	MiB
+run2	RESULT	A	typing.swift.50000.edit_to_display.median	4.058	ms
+run2	RESULT	A	typing.swift.50000.edit_to_display.p95	5.999	ms
+run2	RESULT	A	typing.swift.50000.edit_to_display.max	15.527	ms
+run3	NOTE	A	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run3	RESULT	A	load.swift.50000.controller_init	21.603	ms
+run3	RESULT	A	load.swift.50000.first_layout_total	179.087	ms
+run3	RESULT	A	memory.swift.50000.resident	227.359	MiB
+run3	RESULT	A	memory.swift.50000.footprint	159.720	MiB
+run3	RESULT	A	typing.swift.50000.edit_to_display.median	4.116	ms
+run3	RESULT	A	typing.swift.50000.edit_to_display.p95	6.118	ms
+run3	RESULT	A	typing.swift.50000.edit_to_display.max	11.007	ms
+run1	NOTE	A	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	A	load.swift.10000.controller_init	5.856	ms
+run1	RESULT	A	load.swift.10000.first_layout_total	135.327	ms
+run1	RESULT	A	highlight.swift.10000.setup_to_first_visible_highlight	264.519	ms
+run1	RESULT	A	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	281.044	ms
+run1	RESULT	A	memory.swift.10000.resident	141.344	MiB
+run1	RESULT	A	memory.swift.10000.footprint	72.251	MiB
+run1	RESULT	A	reload.replace_whole_document_keep_state	84.977	ms
+run1	NOTE	A	check reload.text_replaced: PASS
+run1	NOTE	A	check reload.selection_kept: PASS
+run1	NOTE	A	check reload.scroll_kept: PASS
+run1	NOTE	A	check reload.undo_available: PASS
+run1	NOTE	A	check reload.undo_restores_pre_reload_text: PASS
+run1	NOTE	A	check reload.second_undo_restores_original: PASS
+run1	NOTE	A	check setText.keeps_undo (expected FAIL): FAIL
+run1	NOTE	A	check readonly.blocks_typing: PASS
+run1	RESULT	A	wrap.toggle_on	7.039	ms
+run1	NOTE	A	check multicursor.two_insertions: PASS
+run1	NOTE	A	check accessibility.role_is_text_area: PASS
+run1	NOTE	A	check accessibility.value_is_text: PASS
+init-path	NOTE	A	load-mode init; generated 10000 lines, 384272 UTF-16 units, language swift
+init-path	RESULT	A	load.swift.10000.controller_init	421.626	ms
+init-path	RESULT	A	load.swift.10000.first_layout_total	1088.800	ms
+init-path	RESULT	A	memory.swift.10000.resident	203.031	MiB
+init-path	RESULT	A	memory.swift.10000.footprint	114.954	MiB
+init-path	NOTE	A	load-mode init; generated 50000 lines, 1924710 UTF-16 units, language swift
+init-path	RESULT	A	load.swift.50000.controller_init	11102.830	ms
+init-path	RESULT	A	load.swift.50000.first_layout_total	24405.827	ms
+init-path	RESULT	A	memory.swift.50000.resident	1048.578	MiB
+init-path	RESULT	A	memory.swift.50000.footprint	1037.939	MiB
+run1	NOTE	B	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run1	RESULT	B	load.swift.100.controller_init	2.485	ms
+run1	RESULT	B	load.swift.100.first_layout_total	36.661	ms
+run1	RESULT	B	highlight.swift.100.grammar_and_query_load	107.537	ms
+run1	RESULT	B	highlight.swift.100.initial_parse	0.979	ms
+run1	RESULT	B	highlight.swift.100.visible_range_query_and_apply	1.110	ms
+run1	RESULT	B	highlight.swift.100.setup_to_first_visible_highlight	117.850	ms
+run1	RESULT	B	highlight.swift.100.load_start_to_first_visible_highlight_drawn	154.566	ms
+run1	RESULT	B	memory.swift.100.resident	93.125	MiB
+run1	RESULT	B	memory.swift.100.footprint	37.454	MiB
+run2	NOTE	B	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run2	RESULT	B	load.swift.100.controller_init	2.264	ms
+run2	RESULT	B	load.swift.100.first_layout_total	47.753	ms
+run2	RESULT	B	highlight.swift.100.grammar_and_query_load	108.180	ms
+run2	RESULT	B	highlight.swift.100.initial_parse	0.746	ms
+run2	RESULT	B	highlight.swift.100.visible_range_query_and_apply	1.142	ms
+run2	RESULT	B	highlight.swift.100.setup_to_first_visible_highlight	118.458	ms
+run2	RESULT	B	highlight.swift.100.load_start_to_first_visible_highlight_drawn	166.288	ms
+run2	RESULT	B	memory.swift.100.resident	93.312	MiB
+run2	RESULT	B	memory.swift.100.footprint	37.610	MiB
+run3	NOTE	B	load-mode settext; generated 100 lines, 3915 UTF-16 units, language swift
+run3	RESULT	B	load.swift.100.controller_init	3.106	ms
+run3	RESULT	B	load.swift.100.first_layout_total	75.311	ms
+run3	RESULT	B	highlight.swift.100.grammar_and_query_load	108.857	ms
+run3	RESULT	B	highlight.swift.100.initial_parse	0.734	ms
+run3	RESULT	B	highlight.swift.100.visible_range_query_and_apply	1.110	ms
+run3	RESULT	B	highlight.swift.100.setup_to_first_visible_highlight	119.240	ms
+run3	RESULT	B	highlight.swift.100.load_start_to_first_visible_highlight_drawn	194.647	ms
+run3	RESULT	B	memory.swift.100.resident	93.500	MiB
+run3	RESULT	B	memory.swift.100.footprint	37.798	MiB
+run1	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	B	load.swift.10000.controller_init	7.323	ms
+run1	RESULT	B	load.swift.10000.first_layout_total	71.861	ms
+run1	RESULT	B	highlight.swift.10000.grammar_and_query_load	108.243	ms
+run1	RESULT	B	highlight.swift.10000.initial_parse	47.652	ms
+run1	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.140	ms
+run1	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	166.388	ms
+run1	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	238.344	ms
+run1	RESULT	B	memory.swift.10000.resident	110.875	MiB
+run1	RESULT	B	memory.swift.10000.footprint	55.454	MiB
+run2	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run2	RESULT	B	load.swift.10000.controller_init	6.666	ms
+run2	RESULT	B	load.swift.10000.first_layout_total	73.628	ms
+run2	RESULT	B	highlight.swift.10000.grammar_and_query_load	107.738	ms
+run2	RESULT	B	highlight.swift.10000.initial_parse	47.709	ms
+run2	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.125	ms
+run2	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	166.102	ms
+run2	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	239.819	ms
+run2	RESULT	B	memory.swift.10000.resident	111.078	MiB
+run2	RESULT	B	memory.swift.10000.footprint	55.610	MiB
+run3	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run3	RESULT	B	load.swift.10000.controller_init	6.636	ms
+run3	RESULT	B	load.swift.10000.first_layout_total	68.151	ms
+run3	RESULT	B	highlight.swift.10000.grammar_and_query_load	107.817	ms
+run3	RESULT	B	highlight.swift.10000.initial_parse	47.492	ms
+run3	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.051	ms
+run3	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	165.757	ms
+run3	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	233.998	ms
+run3	RESULT	B	memory.swift.10000.resident	111.031	MiB
+run3	RESULT	B	memory.swift.10000.footprint	55.626	MiB
+run1	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run1	RESULT	B	load.swift.50000.controller_init	23.772	ms
+run1	RESULT	B	load.swift.50000.first_layout_total	74.692	ms
+run1	RESULT	B	highlight.swift.50000.grammar_and_query_load	106.845	ms
+run1	RESULT	B	highlight.swift.50000.initial_parse	235.718	ms
+run1	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.001	ms
+run1	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	352.825	ms
+run1	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	427.585	ms
+run1	RESULT	B	memory.swift.50000.resident	187.578	MiB
+run1	RESULT	B	memory.swift.50000.footprint	132.141	MiB
+run2	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run2	RESULT	B	load.swift.50000.controller_init	24.381	ms
+run2	RESULT	B	load.swift.50000.first_layout_total	85.813	ms
+run2	RESULT	B	highlight.swift.50000.grammar_and_query_load	107.103	ms
+run2	RESULT	B	highlight.swift.50000.initial_parse	233.427	ms
+run2	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.015	ms
+run2	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	350.548	ms
+run2	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	436.435	ms
+run2	RESULT	B	memory.swift.50000.resident	187.531	MiB
+run2	RESULT	B	memory.swift.50000.footprint	132.126	MiB
+run3	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run3	RESULT	B	load.swift.50000.controller_init	23.222	ms
+run3	RESULT	B	load.swift.50000.first_layout_total	76.816	ms
+run3	RESULT	B	highlight.swift.50000.grammar_and_query_load	107.635	ms
+run3	RESULT	B	highlight.swift.50000.initial_parse	232.764	ms
+run3	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.040	ms
+run3	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	350.587	ms
+run3	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	427.476	ms
+run3	RESULT	B	memory.swift.50000.resident	187.266	MiB
+run3	RESULT	B	memory.swift.50000.footprint	131.860	MiB
+run1	NOTE	B	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run1	RESULT	B	load.swift.200000.controller_init	87.910	ms
+run1	RESULT	B	load.swift.200000.first_layout_total	127.887	ms
+run1	RESULT	B	highlight.swift.200000.grammar_and_query_load	106.933	ms
+run1	RESULT	B	highlight.swift.200000.initial_parse	921.155	ms
+run1	RESULT	B	highlight.swift.200000.visible_range_query_and_apply	1.074	ms
+run1	RESULT	B	highlight.swift.200000.setup_to_first_visible_highlight	1038.492	ms
+run1	RESULT	B	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	1166.447	ms
+run1	RESULT	B	memory.swift.200000.resident	473.359	MiB
+run1	RESULT	B	memory.swift.200000.footprint	418.110	MiB
+run2	NOTE	B	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run2	RESULT	B	load.swift.200000.controller_init	84.374	ms
+run2	RESULT	B	load.swift.200000.first_layout_total	119.909	ms
+run2	RESULT	B	highlight.swift.200000.grammar_and_query_load	105.272	ms
+run2	RESULT	B	highlight.swift.200000.initial_parse	919.487	ms
+run2	RESULT	B	highlight.swift.200000.visible_range_query_and_apply	1.042	ms
+run2	RESULT	B	highlight.swift.200000.setup_to_first_visible_highlight	1034.839	ms
+run2	RESULT	B	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	1154.807	ms
+run2	RESULT	B	memory.swift.200000.resident	472.500	MiB
+run2	RESULT	B	memory.swift.200000.footprint	417.189	MiB
+run3	NOTE	B	load-mode settext; generated 200000 lines, 7715455 UTF-16 units, language swift
+run3	RESULT	B	load.swift.200000.controller_init	83.274	ms
+run3	RESULT	B	load.swift.200000.first_layout_total	120.183	ms
+run3	RESULT	B	highlight.swift.200000.grammar_and_query_load	105.992	ms
+run3	RESULT	B	highlight.swift.200000.initial_parse	927.694	ms
+run3	RESULT	B	highlight.swift.200000.visible_range_query_and_apply	1.078	ms
+run3	RESULT	B	highlight.swift.200000.setup_to_first_visible_highlight	1043.925	ms
+run3	RESULT	B	highlight.swift.200000.load_start_to_first_visible_highlight_drawn	1164.161	ms
+run3	RESULT	B	memory.swift.200000.resident	473.328	MiB
+run3	RESULT	B	memory.swift.200000.footprint	418.064	MiB
+run1	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run1	RESULT	B	load.typescript.10000.controller_init	5.368	ms
+run1	RESULT	B	load.typescript.10000.first_layout_total	48.442	ms
+run1	RESULT	B	highlight.typescript.10000.grammar_and_query_load	16.151	ms
+run1	RESULT	B	highlight.typescript.10000.initial_parse	30.974	ms
+run1	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.158	ms
+run1	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	57.391	ms
+run1	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	105.917	ms
+run1	RESULT	B	memory.typescript.10000.resident	100.938	MiB
+run1	RESULT	B	memory.typescript.10000.footprint	46.329	MiB
+run2	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run2	RESULT	B	load.typescript.10000.controller_init	6.775	ms
+run2	RESULT	B	load.typescript.10000.first_layout_total	66.870	ms
+run2	RESULT	B	highlight.typescript.10000.grammar_and_query_load	16.000	ms
+run2	RESULT	B	highlight.typescript.10000.initial_parse	31.363	ms
+run2	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.333	ms
+run2	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	58.439	ms
+run2	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	125.404	ms
+run2	RESULT	B	memory.typescript.10000.resident	100.625	MiB
+run2	RESULT	B	memory.typescript.10000.footprint	46.016	MiB
+run3	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run3	RESULT	B	load.typescript.10000.controller_init	6.290	ms
+run3	RESULT	B	load.typescript.10000.first_layout_total	70.735	ms
+run3	RESULT	B	highlight.typescript.10000.grammar_and_query_load	16.108	ms
+run3	RESULT	B	highlight.typescript.10000.initial_parse	31.611	ms
+run3	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.350	ms
+run3	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	58.939	ms
+run3	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	129.789	ms
+run3	RESULT	B	memory.typescript.10000.resident	100.781	MiB
+run3	RESULT	B	memory.typescript.10000.footprint	46.220	MiB
+run1	NOTE	B	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run1	RESULT	B	load.typescript.50000.controller_init	23.531	ms
+run1	RESULT	B	load.typescript.50000.first_layout_total	76.457	ms
+run1	RESULT	B	highlight.typescript.50000.grammar_and_query_load	15.105	ms
+run1	RESULT	B	highlight.typescript.50000.initial_parse	152.796	ms
+run1	RESULT	B	highlight.typescript.50000.visible_range_query_and_apply	1.093	ms
+run1	RESULT	B	highlight.typescript.50000.setup_to_first_visible_highlight	178.272	ms
+run1	RESULT	B	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	254.808	ms
+run1	RESULT	B	memory.typescript.50000.resident	163.500	MiB
+run1	RESULT	B	memory.typescript.50000.footprint	108.954	MiB
+run2	NOTE	B	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run2	RESULT	B	load.typescript.50000.controller_init	23.288	ms
+run2	RESULT	B	load.typescript.50000.first_layout_total	84.566	ms
+run2	RESULT	B	highlight.typescript.50000.grammar_and_query_load	14.889	ms
+run2	RESULT	B	highlight.typescript.50000.initial_parse	151.610	ms
+run2	RESULT	B	highlight.typescript.50000.visible_range_query_and_apply	1.085	ms
+run2	RESULT	B	highlight.typescript.50000.setup_to_first_visible_highlight	176.760	ms
+run2	RESULT	B	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	261.401	ms
+run2	RESULT	B	memory.typescript.50000.resident	163.531	MiB
+run2	RESULT	B	memory.typescript.50000.footprint	109.048	MiB
+run3	NOTE	B	load-mode settext; generated 50000 lines, 1633522 UTF-16 units, language typescript
+run3	RESULT	B	load.typescript.50000.controller_init	23.208	ms
+run3	RESULT	B	load.typescript.50000.first_layout_total	85.373	ms
+run3	RESULT	B	highlight.typescript.50000.grammar_and_query_load	14.761	ms
+run3	RESULT	B	highlight.typescript.50000.initial_parse	151.469	ms
+run3	RESULT	B	highlight.typescript.50000.visible_range_query_and_apply	1.124	ms
+run3	RESULT	B	highlight.typescript.50000.setup_to_first_visible_highlight	176.593	ms
+run3	RESULT	B	highlight.typescript.50000.load_start_to_first_visible_highlight_drawn	262.037	ms
+run3	RESULT	B	memory.typescript.50000.resident	163.656	MiB
+run3	RESULT	B	memory.typescript.50000.footprint	109.141	MiB
+run1	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	B	load.swift.10000.controller_init	5.772	ms
+run1	RESULT	B	load.swift.10000.first_layout_total	46.503	ms
+run1	RESULT	B	highlight.swift.10000.grammar_and_query_load	108.620	ms
+run1	RESULT	B	highlight.swift.10000.initial_parse	49.088	ms
+run1	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.141	ms
+run1	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	168.949	ms
+run1	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	215.537	ms
+run1	RESULT	B	memory.swift.10000.resident	111.172	MiB
+run1	RESULT	B	memory.swift.10000.footprint	55.735	MiB
+run1	RESULT	B	typing.swift.10000.edit_to_display.median	3.578	ms
+run1	RESULT	B	typing.swift.10000.edit_to_display.p95	4.703	ms
+run1	RESULT	B	typing.swift.10000.edit_to_display.max	17.703	ms
+run1	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.median	3.578	ms
+run1	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.p95	4.703	ms
+run1	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run1	RESULT	B	highlight.swift.10000.incremental_apply_edit.median	0.746	ms
+run1	RESULT	B	highlight.swift.10000.incremental_apply_edit.p95	0.940	ms
+run1	RESULT	B	highlight.swift.10000.incremental_query.median	0.122	ms
+run1	RESULT	B	highlight.swift.10000.incremental_query.p95	0.174	ms
+run2	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run2	RESULT	B	load.swift.10000.controller_init	5.278	ms
+run2	RESULT	B	load.swift.10000.first_layout_total	52.021	ms
+run2	RESULT	B	highlight.swift.10000.grammar_and_query_load	106.374	ms
+run2	RESULT	B	highlight.swift.10000.initial_parse	47.493	ms
+run2	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.047	ms
+run2	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	164.097	ms
+run2	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	216.186	ms
+run2	RESULT	B	memory.swift.10000.resident	110.766	MiB
+run2	RESULT	B	memory.swift.10000.footprint	55.360	MiB
+run2	RESULT	B	typing.swift.10000.edit_to_display.median	3.586	ms
+run2	RESULT	B	typing.swift.10000.edit_to_display.p95	5.151	ms
+run2	RESULT	B	typing.swift.10000.edit_to_display.max	19.601	ms
+run2	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.median	3.586	ms
+run2	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.p95	5.151	ms
+run2	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run2	RESULT	B	highlight.swift.10000.incremental_apply_edit.median	0.769	ms
+run2	RESULT	B	highlight.swift.10000.incremental_apply_edit.p95	0.961	ms
+run2	RESULT	B	highlight.swift.10000.incremental_query.median	0.126	ms
+run2	RESULT	B	highlight.swift.10000.incremental_query.p95	0.186	ms
+run3	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run3	RESULT	B	load.swift.10000.controller_init	5.383	ms
+run3	RESULT	B	load.swift.10000.first_layout_total	40.051	ms
+run3	RESULT	B	highlight.swift.10000.grammar_and_query_load	107.217	ms
+run3	RESULT	B	highlight.swift.10000.initial_parse	47.571	ms
+run3	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.047	ms
+run3	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	165.045	ms
+run3	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	205.152	ms
+run3	RESULT	B	memory.swift.10000.resident	110.797	MiB
+run3	RESULT	B	memory.swift.10000.footprint	55.391	MiB
+run3	RESULT	B	typing.swift.10000.edit_to_display.median	3.537	ms
+run3	RESULT	B	typing.swift.10000.edit_to_display.p95	4.894	ms
+run3	RESULT	B	typing.swift.10000.edit_to_display.max	16.984	ms
+run3	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.median	3.537	ms
+run3	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.p95	4.894	ms
+run3	RESULT	B	typing.swift.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run3	RESULT	B	highlight.swift.10000.incremental_apply_edit.median	0.753	ms
+run3	RESULT	B	highlight.swift.10000.incremental_apply_edit.p95	0.928	ms
+run3	RESULT	B	highlight.swift.10000.incremental_query.median	0.121	ms
+run3	RESULT	B	highlight.swift.10000.incremental_query.p95	0.170	ms
+run1	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run1	RESULT	B	load.typescript.10000.controller_init	5.156	ms
+run1	RESULT	B	load.typescript.10000.first_layout_total	39.350	ms
+run1	RESULT	B	highlight.typescript.10000.grammar_and_query_load	14.871	ms
+run1	RESULT	B	highlight.typescript.10000.initial_parse	31.556	ms
+run1	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.171	ms
+run1	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	57.328	ms
+run1	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	96.743	ms
+run1	RESULT	B	memory.typescript.10000.resident	100.688	MiB
+run1	RESULT	B	memory.typescript.10000.footprint	46.126	MiB
+run1	RESULT	B	typing.typescript.10000.edit_to_display.median	3.333	ms
+run1	RESULT	B	typing.typescript.10000.edit_to_display.p95	4.400	ms
+run1	RESULT	B	typing.typescript.10000.edit_to_display.max	9.511	ms
+run1	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.median	3.333	ms
+run1	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.p95	4.400	ms
+run1	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run1	RESULT	B	highlight.typescript.10000.incremental_apply_edit.median	0.481	ms
+run1	RESULT	B	highlight.typescript.10000.incremental_apply_edit.p95	0.883	ms
+run1	RESULT	B	highlight.typescript.10000.incremental_query.median	0.139	ms
+run1	RESULT	B	highlight.typescript.10000.incremental_query.p95	0.196	ms
+run2	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run2	RESULT	B	load.typescript.10000.controller_init	4.996	ms
+run2	RESULT	B	load.typescript.10000.first_layout_total	45.418	ms
+run2	RESULT	B	highlight.typescript.10000.grammar_and_query_load	14.813	ms
+run2	RESULT	B	highlight.typescript.10000.initial_parse	31.326	ms
+run2	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.146	ms
+run2	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	56.417	ms
+run2	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	101.902	ms
+run2	RESULT	B	memory.typescript.10000.resident	100.781	MiB
+run2	RESULT	B	memory.typescript.10000.footprint	46.235	MiB
+run2	RESULT	B	typing.typescript.10000.edit_to_display.median	3.272	ms
+run2	RESULT	B	typing.typescript.10000.edit_to_display.p95	4.293	ms
+run2	RESULT	B	typing.typescript.10000.edit_to_display.max	10.534	ms
+run2	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.median	3.272	ms
+run2	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.p95	4.293	ms
+run2	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run2	RESULT	B	highlight.typescript.10000.incremental_apply_edit.median	0.485	ms
+run2	RESULT	B	highlight.typescript.10000.incremental_apply_edit.p95	0.962	ms
+run2	RESULT	B	highlight.typescript.10000.incremental_query.median	0.142	ms
+run2	RESULT	B	highlight.typescript.10000.incremental_query.p95	0.200	ms
+run3	NOTE	B	load-mode settext; generated 10000 lines, 325772 UTF-16 units, language typescript
+run3	RESULT	B	load.typescript.10000.controller_init	5.255	ms
+run3	RESULT	B	load.typescript.10000.first_layout_total	45.692	ms
+run3	RESULT	B	highlight.typescript.10000.grammar_and_query_load	14.793	ms
+run3	RESULT	B	highlight.typescript.10000.initial_parse	31.423	ms
+run3	RESULT	B	highlight.typescript.10000.visible_range_query_and_apply	1.186	ms
+run3	RESULT	B	highlight.typescript.10000.setup_to_first_visible_highlight	57.020	ms
+run3	RESULT	B	highlight.typescript.10000.load_start_to_first_visible_highlight_drawn	102.778	ms
+run3	RESULT	B	memory.typescript.10000.resident	100.812	MiB
+run3	RESULT	B	memory.typescript.10000.footprint	46.204	MiB
+run3	RESULT	B	typing.typescript.10000.edit_to_display.median	3.236	ms
+run3	RESULT	B	typing.typescript.10000.edit_to_display.p95	4.316	ms
+run3	RESULT	B	typing.typescript.10000.edit_to_display.max	9.697	ms
+run3	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.median	3.236	ms
+run3	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.p95	4.316	ms
+run3	RESULT	B	typing.typescript.10000.edit_to_rehighlight_drawn.samples	200.000	count
+run3	RESULT	B	highlight.typescript.10000.incremental_apply_edit.median	0.504	ms
+run3	RESULT	B	highlight.typescript.10000.incremental_apply_edit.p95	0.914	ms
+run3	RESULT	B	highlight.typescript.10000.incremental_query.median	0.133	ms
+run3	RESULT	B	highlight.typescript.10000.incremental_query.p95	0.194	ms
+run1	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run1	RESULT	B	load.swift.50000.controller_init	20.692	ms
+run1	RESULT	B	load.swift.50000.first_layout_total	72.609	ms
+run1	RESULT	B	highlight.swift.50000.grammar_and_query_load	105.979	ms
+run1	RESULT	B	highlight.swift.50000.initial_parse	233.173	ms
+run1	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.108	ms
+run1	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	349.746	ms
+run1	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	422.434	ms
+run1	RESULT	B	memory.swift.50000.resident	187.438	MiB
+run1	RESULT	B	memory.swift.50000.footprint	132.048	MiB
+run1	RESULT	B	typing.swift.50000.edit_to_display.median	4.742	ms
+run1	RESULT	B	typing.swift.50000.edit_to_display.p95	6.025	ms
+run1	RESULT	B	typing.swift.50000.edit_to_display.max	20.878	ms
+run1	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.median	4.742	ms
+run1	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.p95	6.025	ms
+run1	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.samples	200.000	count
+run1	RESULT	B	highlight.swift.50000.incremental_apply_edit.median	2.030	ms
+run1	RESULT	B	highlight.swift.50000.incremental_apply_edit.p95	2.806	ms
+run1	RESULT	B	highlight.swift.50000.incremental_query.median	0.125	ms
+run1	RESULT	B	highlight.swift.50000.incremental_query.p95	0.197	ms
+run2	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run2	RESULT	B	load.swift.50000.controller_init	21.121	ms
+run2	RESULT	B	load.swift.50000.first_layout_total	64.518	ms
+run2	RESULT	B	highlight.swift.50000.grammar_and_query_load	107.659	ms
+run2	RESULT	B	highlight.swift.50000.initial_parse	232.046	ms
+run2	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.021	ms
+run2	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	349.955	ms
+run2	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	414.543	ms
+run2	RESULT	B	memory.swift.50000.resident	187.547	MiB
+run2	RESULT	B	memory.swift.50000.footprint	132.126	MiB
+run2	RESULT	B	typing.swift.50000.edit_to_display.median	4.802	ms
+run2	RESULT	B	typing.swift.50000.edit_to_display.p95	6.451	ms
+run2	RESULT	B	typing.swift.50000.edit_to_display.max	20.543	ms
+run2	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.median	4.802	ms
+run2	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.p95	6.451	ms
+run2	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.samples	200.000	count
+run2	RESULT	B	highlight.swift.50000.incremental_apply_edit.median	2.040	ms
+run2	RESULT	B	highlight.swift.50000.incremental_apply_edit.p95	2.950	ms
+run2	RESULT	B	highlight.swift.50000.incremental_query.median	0.128	ms
+run2	RESULT	B	highlight.swift.50000.incremental_query.p95	0.196	ms
+run3	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run3	RESULT	B	load.swift.50000.controller_init	20.892	ms
+run3	RESULT	B	load.swift.50000.first_layout_total	64.631	ms
+run3	RESULT	B	highlight.swift.50000.grammar_and_query_load	106.306	ms
+run3	RESULT	B	highlight.swift.50000.initial_parse	232.061	ms
+run3	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.003	ms
+run3	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	348.485	ms
+run3	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	413.178	ms
+run3	RESULT	B	memory.swift.50000.resident	187.594	MiB
+run3	RESULT	B	memory.swift.50000.footprint	132.204	MiB
+run3	RESULT	B	typing.swift.50000.edit_to_display.median	4.678	ms
+run3	RESULT	B	typing.swift.50000.edit_to_display.p95	5.507	ms
+run3	RESULT	B	typing.swift.50000.edit_to_display.max	17.768	ms
+run3	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.median	4.678	ms
+run3	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.p95	5.507	ms
+run3	RESULT	B	typing.swift.50000.edit_to_rehighlight_drawn.samples	200.000	count
+run3	RESULT	B	highlight.swift.50000.incremental_apply_edit.median	1.962	ms
+run3	RESULT	B	highlight.swift.50000.incremental_apply_edit.p95	2.381	ms
+run3	RESULT	B	highlight.swift.50000.incremental_query.median	0.121	ms
+run3	RESULT	B	highlight.swift.50000.incremental_query.p95	0.183	ms
+run1	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	B	load.swift.10000.controller_init	5.550	ms
+run1	RESULT	B	load.swift.10000.first_layout_total	45.065	ms
+run1	RESULT	B	highlight.swift.10000.grammar_and_query_load	106.813	ms
+run1	RESULT	B	highlight.swift.10000.initial_parse	47.606	ms
+run1	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.069	ms
+run1	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	164.717	ms
+run1	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	209.852	ms
+run1	RESULT	B	memory.swift.10000.resident	110.812	MiB
+run1	RESULT	B	memory.swift.10000.footprint	55.376	MiB
+run1	RESULT	B	reload.replace_whole_document_keep_state	98.957	ms
+run1	NOTE	B	check reload.text_replaced: PASS
+run1	NOTE	B	check reload.selection_kept: PASS
+run1	NOTE	B	check reload.scroll_kept: PASS
+run1	NOTE	B	check reload.undo_available: PASS
+run1	NOTE	B	check reload.undo_restores_pre_reload_text: PASS
+run1	NOTE	B	check reload.second_undo_restores_original: PASS
+run1	NOTE	B	check setText.keeps_undo (expected FAIL): FAIL
+run1	NOTE	B	check readonly.blocks_typing: PASS
+run1	RESULT	B	wrap.toggle_on	8.123	ms
+run1	NOTE	B	check multicursor.two_insertions: PASS
+run1	NOTE	B	check multicursor.incremental_highlight_applied: PASS
+run1	NOTE	B	check gutter.custom_markers_settable: PASS
+run1	NOTE	B	check accessibility.role_is_text_area: PASS
+run1	NOTE	B	check accessibility.value_is_text: PASS
+init-path	NOTE	B	load-mode init; generated 10000 lines, 384272 UTF-16 units, language swift
+init-path	RESULT	B	load.swift.10000.controller_init	421.199	ms
+init-path	RESULT	B	load.swift.10000.first_layout_total	945.719	ms
+init-path	RESULT	B	memory.swift.10000.resident	135.266	MiB
+init-path	RESULT	B	memory.swift.10000.footprint	79.845	MiB
+init-path	NOTE	B	load-mode init; generated 50000 lines, 1924710 UTF-16 units, language swift
+init-path	RESULT	B	load.swift.50000.controller_init	11259.385	ms
+init-path	RESULT	B	load.swift.50000.first_layout_total	24471.765	ms
+init-path	RESULT	B	memory.swift.50000.resident	422.125	MiB
+init-path	RESULT	B	memory.swift.50000.footprint	366.829	MiB
+run1	NOTE	B	language swift: OK, ABI 14, 70 highlight patterns
+run1	NOTE	B	language typescript: OK, ABI 14, 34 highlight patterns
+run1	NOTE	B	language tsx: OK, ABI 14, 34 highlight patterns
+run1	NOTE	B	language javascript: OK, ABI 14, 27 highlight patterns
+run1	NOTE	B	language python: OK, ABI 14, 19 highlight patterns
+run1	NOTE	B	language json: OK, ABI 14, 6 highlight patterns
+run1	NOTE	B	language markdown: OK, ABI 15, 11 highlight patterns
+run1	NOTE	B	load-mode settext; generated 2000 lines, 76639 UTF-16 units, language swift
+run1	NOTE	B	check swiftui.text_view_created: PASS
+run1	NOTE	B	check swiftui.initial_text_loaded: PASS
+run1	NOTE	B	check swiftui.highlight_applied: PASS
+run1	NOTE	B	check swiftui.edit_reaches_binding: PASS
+run1	NOTE	B	check swiftui.external_change_reaches_view: PASS
+run1	NOTE	B	check swiftui.undo_survives_external_change: PASS
+run1	NOTE	B	load-mode settext; generated 10000 lines, 384272 UTF-16 units, language swift
+run1	RESULT	B	load.swift.10000.controller_init	6.185	ms
+run1	RESULT	B	load.swift.10000.first_layout_total	71.263	ms
+run1	RESULT	B	highlight.swift.10000.grammar_and_query_load	108.018	ms
+run1	RESULT	B	highlight.swift.10000.initial_parse	47.609	ms
+run1	RESULT	B	highlight.swift.10000.visible_range_query_and_apply	1.035	ms
+run1	RESULT	B	highlight.swift.10000.setup_to_first_visible_highlight	165.959	ms
+run1	RESULT	B	highlight.swift.10000.load_start_to_first_visible_highlight_drawn	237.339	ms
+run1	RESULT	B	memory.swift.10000.resident	110.984	MiB
+run1	RESULT	B	memory.swift.10000.footprint	55.532	MiB
+run1	RESULT	B	highlight.swift.10000.whole_document_query_and_apply	169.842	ms
+run1	RESULT	B	highlight.swift.10000.whole_document_captures	89474.000	count
+run1	NOTE	B	load-mode settext; generated 50000 lines, 1924710 UTF-16 units, language swift
+run1	RESULT	B	load.swift.50000.controller_init	21.000	ms
+run1	RESULT	B	load.swift.50000.first_layout_total	76.258	ms
+run1	RESULT	B	highlight.swift.50000.grammar_and_query_load	106.438	ms
+run1	RESULT	B	highlight.swift.50000.initial_parse	234.967	ms
+run1	RESULT	B	highlight.swift.50000.visible_range_query_and_apply	1.121	ms
+run1	RESULT	B	highlight.swift.50000.setup_to_first_visible_highlight	351.688	ms
+run1	RESULT	B	highlight.swift.50000.load_start_to_first_visible_highlight_drawn	428.022	ms
+run1	RESULT	B	memory.swift.50000.resident	187.266	MiB
+run1	RESULT	B	memory.swift.50000.footprint	131.829	MiB
+run1	RESULT	B	highlight.swift.50000.whole_document_query_and_apply	857.656	ms
+run1	RESULT	B	highlight.swift.50000.whole_document_captures	447669.000	count

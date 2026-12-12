@@ -1,0 +1,137 @@
+key                                                                        unit     A median             A range   B median             B range  n
+INIT-PATH load.swift.10000.controller_init                                 ms         421.63    421.63-421.63        421.20    421.20-421.20     1
+INIT-PATH load.swift.10000.first_layout_total                              ms        1088.80   1088.80-1088.80       945.72    945.72-945.72     1
+INIT-PATH load.swift.50000.controller_init                                 ms       11102.83  11102.83-11102.83    11259.39  11259.39-11259.39   1
+INIT-PATH load.swift.50000.first_layout_total                              ms       24405.83  24405.83-24405.83    24471.76  24471.76-24471.76   1
+INIT-PATH memory.swift.10000.footprint                                     MiB        114.95    114.95-114.95         79.84     79.84-79.84      1
+INIT-PATH memory.swift.10000.resident                                      MiB        203.03    203.03-203.03        135.27    135.27-135.27     1
+INIT-PATH memory.swift.50000.footprint                                     MiB       1037.94   1037.94-1037.94       366.83    366.83-366.83     1
+INIT-PATH memory.swift.50000.resident                                      MiB       1048.58   1048.58-1048.58       422.12    422.12-422.12     1
+highlight.swift.100.grammar_and_query_load                                 ms              -                         108.18    107.54-108.86     3
+highlight.swift.100.initial_parse                                          ms              -                           0.75      0.73-0.98       3
+highlight.swift.100.load_start_to_first_visible_highlight_drawn            ms         150.69    127.17-161.52        166.29    154.57-194.65     3
+highlight.swift.100.setup_to_first_visible_highlight                       ms         140.73    119.78-152.89        118.46    117.85-119.24     3
+highlight.swift.100.visible_range_query_and_apply                          ms              -                           1.11      1.11-1.14       3
+highlight.swift.10000.grammar_and_query_load                               ms              -                         107.78    106.37-108.62     8
+highlight.swift.10000.incremental_apply_edit.median                        ms           0.83      0.83-0.90            0.75      0.75-0.77       3
+highlight.swift.10000.incremental_apply_edit.p95                           ms           1.05      1.05-1.14            0.94      0.93-0.96       3
+highlight.swift.10000.incremental_query.median                             ms           0.07      0.06-0.07            0.12      0.12-0.13       3
+highlight.swift.10000.incremental_query.p95                                ms           0.15      0.14-0.15            0.17      0.17-0.19       3
+highlight.swift.10000.initial_parse                                        ms              -                          47.61     47.49-49.09      8
+highlight.swift.10000.load_start_to_first_visible_highlight_drawn          ms         302.14    280.47-320.97        225.09    205.15-239.82     8
+highlight.swift.10000.setup_to_first_visible_highlight                     ms         285.20    264.20-300.13        165.86    164.10-168.95     8
+highlight.swift.10000.visible_range_query_and_apply                        ms              -                           1.06      1.03-1.14       8
+highlight.swift.10000.whole_document_captures                              count           -                       89474.00  89474.00-89474.00   1
+highlight.swift.10000.whole_document_query_and_apply                       ms              -                         169.84    169.84-169.84     1
+highlight.swift.200000.grammar_and_query_load                              ms              -                         105.99    105.27-106.93     3
+highlight.swift.200000.initial_parse                                       ms              -                         921.15    919.49-927.69     3
+highlight.swift.200000.load_start_to_first_visible_highlight_drawn         ms        2951.09   2903.90-2999.68      1164.16   1154.81-1166.45    3
+highlight.swift.200000.setup_to_first_visible_highlight                    ms        2783.92   2729.81-2828.64      1038.49   1034.84-1043.92    3
+highlight.swift.200000.visible_range_query_and_apply                       ms              -                           1.07      1.04-1.08       3
+highlight.swift.50000.grammar_and_query_load                               ms              -                         106.84    105.98-107.66     7
+highlight.swift.50000.incremental_apply_edit.median                        ms              -                           2.03      1.96-2.04       3
+highlight.swift.50000.incremental_apply_edit.p95                           ms              -                           2.81      2.38-2.95       3
+highlight.swift.50000.incremental_query.median                             ms              -                           0.12      0.12-0.13       3
+highlight.swift.50000.incremental_query.p95                                ms              -                           0.20      0.18-0.20       3
+highlight.swift.50000.initial_parse                                        ms              -                         233.17    232.05-235.72     7
+highlight.swift.50000.load_start_to_first_visible_highlight_drawn          ms         861.63    859.96-867.68        427.48    413.18-436.44     7
+highlight.swift.50000.setup_to_first_visible_highlight                     ms         805.84    804.13-816.65        350.55    348.49-352.82     7
+highlight.swift.50000.visible_range_query_and_apply                        ms              -                           1.02      1.00-1.12       7
+highlight.swift.50000.whole_document_captures                              count           -                      447669.00 447669.00-447669.00  1
+highlight.swift.50000.whole_document_query_and_apply                       ms              -                         857.66    857.66-857.66     1
+highlight.typescript.10000.grammar_and_query_load                          ms              -                          15.44     14.79-16.15      6
+highlight.typescript.10000.incremental_apply_edit.median                   ms           0.67      0.67-0.69            0.48      0.48-0.50       3
+highlight.typescript.10000.incremental_apply_edit.p95                      ms           1.11      1.10-1.14            0.91      0.88-0.96       3
+highlight.typescript.10000.incremental_query.median                        ms           0.05      0.03-0.06            0.14      0.13-0.14       3
+highlight.typescript.10000.incremental_query.p95                           ms           0.23      0.22-0.23            0.20      0.19-0.20       3
+highlight.typescript.10000.initial_parse                                   ms              -                          31.39     30.97-31.61      6
+highlight.typescript.10000.load_start_to_first_visible_highlight_drawn     ms         296.14    291.02-336.96        104.35     96.74-129.79     6
+highlight.typescript.10000.setup_to_first_visible_highlight                ms         279.87    274.65-316.46         57.36     56.42-58.94      6
+highlight.typescript.10000.visible_range_query_and_apply                   ms              -                           1.18      1.15-1.35       6
+highlight.typescript.50000.grammar_and_query_load                          ms              -                          14.89     14.76-15.11      3
+highlight.typescript.50000.initial_parse                                   ms              -                         151.61    151.47-152.80     3
+highlight.typescript.50000.load_start_to_first_visible_highlight_drawn     ms         937.26    933.94-943.56        261.40    254.81-262.04     3
+highlight.typescript.50000.setup_to_first_visible_highlight                ms         886.79    883.36-894.01        176.76    176.59-178.27     3
+highlight.typescript.50000.visible_range_query_and_apply                   ms              -                           1.09      1.08-1.12       3
+load.swift.100.controller_init                                             ms           3.00      2.52-4.39            2.48      2.26-3.11       3
+load.swift.100.first_layout_total                                          ms         133.66    119.50-141.48         47.75     36.66-75.31      3
+load.swift.10000.controller_init                                           ms           6.20      5.86-7.47            5.98      5.28-7.32       8
+load.swift.10000.first_layout_total                                        ms         154.23    135.33-175.66         60.09     40.05-73.63      8
+load.swift.200000.controller_init                                          ms          83.59     83.21-87.50          84.37     83.27-87.91      3
+load.swift.200000.first_layout_total                                       ms         370.91    351.72-373.09        120.18    119.91-127.89     3
+load.swift.50000.controller_init                                           ms          22.45     21.59-25.69          21.12     20.69-24.38      7
+load.swift.50000.first_layout_total                                        ms         188.46    177.07-205.25         74.69     64.52-85.81      7
+load.typescript.10000.controller_init                                      ms           5.70      5.61-7.25            5.31      5.00-6.78       6
+load.typescript.10000.first_layout_total                                   ms         137.28    134.44-177.31         47.07     39.35-70.73      6
+load.typescript.50000.controller_init                                      ms          22.42     22.07-22.47          23.29     23.21-23.53      3
+load.typescript.50000.first_layout_total                                   ms         188.11    185.85-188.41         84.57     76.46-85.37      3
+memory.swift.100.footprint                                                 MiB         48.28     48.16-48.38          37.61     37.45-37.80      3
+memory.swift.100.resident                                                  MiB        117.17    116.98-117.59         93.31     93.12-93.50      3
+memory.swift.10000.footprint                                               MiB         72.27     72.13-72.34          55.49     55.36-55.73      8
+memory.swift.10000.resident                                                MiB        141.38    141.25-141.42        110.93    110.77-111.17     8
+memory.swift.200000.footprint                                              MiB        493.94    493.70-500.52        418.06    417.19-418.11     3
+memory.swift.200000.resident                                               MiB        567.08    566.83-567.53        473.33    472.50-473.36     3
+memory.swift.50000.footprint                                               MiB        160.72    159.72-161.36        132.13    131.83-132.20     7
+memory.swift.50000.resident                                                MiB        229.05    227.36-230.42        187.53    187.27-187.59     7
+memory.typescript.10000.footprint                                          MiB         63.47     61.00-63.50          46.21     46.02-46.33      6
+memory.typescript.10000.resident                                           MiB        132.91    132.80-133.17        100.78    100.62-100.94     6
+memory.typescript.50000.footprint                                          MiB        137.89    137.80-137.91        109.05    108.95-109.14     3
+memory.typescript.50000.resident                                           MiB        205.69    205.62-205.78        163.53    163.50-163.66     3
+reload.replace_whole_document_keep_state                                   ms          84.98     84.98-84.98          98.96     98.96-98.96      1
+typing.swift.10000.edit_to_display.max                                     ms          17.44     12.09-18.93          17.70     16.98-19.60      3
+typing.swift.10000.edit_to_display.median                                  ms           4.64      4.64-4.88            3.58      3.54-3.59       3
+typing.swift.10000.edit_to_display.p95                                     ms           6.45      6.24-6.55            4.89      4.70-5.15       3
+typing.swift.10000.edit_to_rehighlight_drawn.median                        ms           4.66      4.66-4.89            3.58      3.54-3.59       3
+typing.swift.10000.edit_to_rehighlight_drawn.p95                           ms           6.47      6.25-6.56            4.89      4.70-5.15       3
+typing.swift.10000.edit_to_rehighlight_drawn.samples                       count      200.00    200.00-200.00        200.00    200.00-200.00     3
+typing.swift.50000.edit_to_display.max                                     ms          15.53     11.01-18.05          20.54     17.77-20.88      3
+typing.swift.50000.edit_to_display.median                                  ms           4.06      4.00-4.12            4.74      4.68-4.80       3
+typing.swift.50000.edit_to_display.p95                                     ms           6.00      5.73-6.12            6.03      5.51-6.45       3
+typing.swift.50000.edit_to_rehighlight_drawn.median                        ms              -                           4.74      4.68-4.80       3
+typing.swift.50000.edit_to_rehighlight_drawn.p95                           ms              -                           6.03      5.51-6.45       3
+typing.swift.50000.edit_to_rehighlight_drawn.samples                       count           -                         200.00    200.00-200.00     3
+typing.typescript.10000.edit_to_display.max                                ms          13.70     10.99-16.12           9.70      9.51-10.53      3
+typing.typescript.10000.edit_to_display.median                             ms           4.40      4.38-4.46            3.27      3.24-3.33       3
+typing.typescript.10000.edit_to_display.p95                                ms           6.28      5.21-6.32            4.32      4.29-4.40       3
+typing.typescript.10000.edit_to_rehighlight_drawn.median                   ms           4.42      4.40-4.47            3.27      3.24-3.33       3
+typing.typescript.10000.edit_to_rehighlight_drawn.p95                      ms           6.30      5.22-6.34            4.32      4.29-4.40       3
+typing.typescript.10000.edit_to_rehighlight_drawn.samples                  count      200.00    200.00-200.00        200.00    200.00-200.00     3
+wrap.toggle_on                                                             ms           7.04      7.04-7.04            8.12      8.12-8.12       1
+
+A  check reload.text_replaced: PASS
+A  check reload.selection_kept: PASS
+A  check reload.scroll_kept: PASS
+A  check reload.undo_available: PASS
+A  check reload.undo_restores_pre_reload_text: PASS
+A  check reload.second_undo_restores_original: PASS
+A  check setText.keeps_undo (expected FAIL): FAIL
+A  check readonly.blocks_typing: PASS
+A  check multicursor.two_insertions: PASS
+A  check accessibility.role_is_text_area: PASS
+A  check accessibility.value_is_text: PASS
+B  check reload.text_replaced: PASS
+B  check reload.selection_kept: PASS
+B  check reload.scroll_kept: PASS
+B  check reload.undo_available: PASS
+B  check reload.undo_restores_pre_reload_text: PASS
+B  check reload.second_undo_restores_original: PASS
+B  check setText.keeps_undo (expected FAIL): FAIL
+B  check readonly.blocks_typing: PASS
+B  check multicursor.two_insertions: PASS
+B  check multicursor.incremental_highlight_applied: PASS
+B  check gutter.custom_markers_settable: PASS
+B  check accessibility.role_is_text_area: PASS
+B  check accessibility.value_is_text: PASS
+B  language swift: OK, ABI 14, 70 highlight patterns
+B  language typescript: OK, ABI 14, 34 highlight patterns
+B  language tsx: OK, ABI 14, 34 highlight patterns
+B  language javascript: OK, ABI 14, 27 highlight patterns
+B  language python: OK, ABI 14, 19 highlight patterns
+B  language json: OK, ABI 14, 6 highlight patterns
+B  language markdown: OK, ABI 15, 11 highlight patterns
+B  check swiftui.text_view_created: PASS
+B  check swiftui.initial_text_loaded: PASS
+B  check swiftui.highlight_applied: PASS
+B  check swiftui.edit_reaches_binding: PASS
+B  check swiftui.external_change_reaches_view: PASS
+B  check swiftui.undo_survives_external_change: PASS
