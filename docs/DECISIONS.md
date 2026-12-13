@@ -202,3 +202,28 @@ line's text counts as a suggestion when it is drawn faint, or when it equals the
 Claude Code's own helper agent (`SubagentStop` with an empty `agent_type`). Only what is on screen is
 offered, so Claude Code's own rules for when to suggest apply unchanged, and its setting is not touched.
 A second request in print mode was ruled out: it costs a model turn and gives a different suggestion.
+
+## Missing tools are set up by their own installers, on the user's word (2026-12-13, owner)
+A Mac without Claude Code, Git or the GitHub CLI gets help instead of a link: Help › Set Up Tools lists
+the three, and for each the one next step as a command shown in full. The button runs that command as
+the user in a terminal in the same window. Nothing runs before the button, and FingerCode still bundles
+none of the tools.
+- Claude Code: Anthropic's installer (`curl -fsSL https://claude.ai/install.sh | bash`), the documented
+  way, which updates itself. It installs into `~/.local/bin` and does not touch PATH, so the tools are
+  also looked for there and in Homebrew's folders; one found off PATH is used, and adding the folder to
+  PATH is offered as the next step (the one line the installer itself prints, for zsh and Bash only).
+- Git: `xcode-select --install`. `/usr/bin/git` exists on every Mac as a stand-in, and running it without
+  Xcode or the Command Line Tools opens a system window. So whether it works is read from the disk
+  (`xcode-select`'s link, the Command Line Tools, Xcode) and the stand-in is never run to find out; the
+  same check tells when the system installer has finished.
+- GitHub CLI: `brew install gh` where there is Homebrew, the maintainers' recommended way. Otherwise the
+  release archive from `cli/cli` into `~/.local/bin`, after its checksum and its signature (GitHub's
+  Developer ID team) are verified. Not the `.pkg`: it is unsigned (cli/cli#9139, checked on 2.107.0) and
+  needs an administrator. Installing Homebrew for the user was ruled out as too large a change for this.
+- Signing in stays the tool's own: `claude auth login` and `gh auth login` run in that terminal and the
+  user answers them. Nothing is passed in and no output is read. Whether an account is signed in is asked
+  of the tools (`claude auth status`, `gh auth status --json hosts`), and only when the window is opened
+  or a step ends, because the GitHub CLI answers by trying its token on GitHub.
+- Git's name and e-mail address, when missing, are two fields and `git config --global`, shown before
+  they are saved.
+

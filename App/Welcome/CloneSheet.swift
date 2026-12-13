@@ -14,6 +14,8 @@ struct CloneSheet: View {
 
     private var folderName: String? { GitClient.defaultFolderName(forRemote: remote) }
     private var destination: URL? { folderName.map { parent.appendingPathComponent($0, isDirectory: true) } }
+    /// Known to be missing: false while the tools are still being looked for.
+    private var gitIsMissing: Bool { model.tool(.git)?.isInstalled == false }
     private var destinationExists: Bool {
         destination.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
     }
@@ -51,7 +53,14 @@ struct CloneSheet: View {
                 }
             }
 
-            if destinationExists {
+            if gitIsMissing {
+                HStack(spacing: Space.s) {
+                    Label("Cloning needs Git, which is not installed.", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(Palette.needsInput)
+                    ToolSetupButton(title: "Install…").buttonStyle(.plain).foregroundStyle(Palette.accent)
+                }
+                .font(.fcCaption)
+            } else if destinationExists {
                 Label("A folder with this name already exists there.", systemImage: "exclamationmark.triangle")
                     .font(.fcCaption)
                     .foregroundStyle(Palette.needsInput)
@@ -74,7 +83,7 @@ struct CloneSheet: View {
                     .disabled(isCloning)
                 Button("Clone") { clone() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(destination == nil || destinationExists || isCloning)
+                    .disabled(destination == nil || destinationExists || isCloning || gitIsMissing)
             }
         }
         .padding(Space.xl)

@@ -101,7 +101,9 @@ The screenshots show a demo workspace of three project folders, driven by a stan
 ## What it never does
 
 - It does not sign you in, and never reads, stores or forwards your credentials. Signing in and your plan
-  belong to Claude Code.
+  belong to Claude Code. Set Up Tools can start a tool's own sign-in in a terminal; you do the signing in.
+- It does not install anything by itself. A missing tool is installed by its own installer, by a command
+  you are shown first and start yourself.
 - It does not send anything anywhere. There is no telemetry.
 - It does not use your limits on its own. Asking Claude Code what it offers sends no prompt. The one thing
   that does, a summary of an update, runs when you click it or choose to have it.
@@ -114,6 +116,10 @@ The screenshots show a demo workspace of three project folders, driven by a stan
 - macOS 15 or later
 - [Claude Code](https://claude.com/claude-code) 2.1.295 or later on your `PATH`, signed in
 - `git`; the GitHub CLI `gh` is optional
+
+If one of them is missing, Help › Set Up Tools helps: for each tool it shows the next step as a command
+(the tool's own installer, its own sign-in) and runs it in a terminal in that window when you press the
+button, as you. Nothing is installed or changed without that.
 
 ## Install
 

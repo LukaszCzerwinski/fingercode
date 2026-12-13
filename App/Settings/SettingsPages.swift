@@ -218,6 +218,13 @@ struct SessionSettings: View {
                 }
             }
             SettingsRow(
+                title: "Set up",
+                detail: "Install a tool that is missing, sign in, or give Git the name it commits with. "
+                    + "Each step shows its command before it runs."
+            ) {
+                ToolSetupButton(title: "Set Up Tools…")
+            }
+            SettingsRow(
                 title: "Claude Code executable",
                 detail: "Leave empty to use the one on your PATH. Signing in and your plan belong to Claude Code."
             ) {

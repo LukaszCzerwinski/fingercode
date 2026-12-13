@@ -112,17 +112,18 @@ struct StartPanel: View {
 }
 
 private struct ToolRow: View {
+    @Environment(AppModel.self) private var model
     let tool: ToolStatus
 
-    private static let installGuides: [ToolStatus.Kind: URL] = [
-        .claude: URL(string: "https://code.claude.com/docs/en/setup")!,
-        .git: URL(string: "https://git-scm.com/download/mac")!,
-        .gh: URL(string: "https://cli.github.com")!,
-    ]
+    /// Found, but not yet of use: off the shell's PATH, or it said it is not set up.
+    private var needsSetup: Bool { !tool.isOnPath || model.toolAttention[tool.kind] != nil }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-            StatusDot(tool.isInstalled ? Palette.success : (tool.kind.isRequired ? Palette.error : Palette.inkTertiary))
+            StatusDot(
+                tool.isInstalled
+                    ? (needsSetup ? Palette.needsInput : Palette.success)
+                    : (tool.kind.isRequired ? Palette.error : Palette.inkTertiary))
             Text(tool.kind.displayName)
                 .font(.fcHeading)
                 .foregroundStyle(Palette.ink)
@@ -139,17 +140,19 @@ private struct ToolRow: View {
                     .truncationMode(.middle)
                     .textSelection(.enabled)
                 Spacer(minLength: 0)
+                if needsSetup { setUp("Finish Setting Up…") }
             } else {
-                Text(tool.kind.isRequired ? "Not found in your shell's PATH" : "Not installed (optional)")
+                Text(tool.kind.isRequired ? "Not installed" : "Not installed (optional)")
                     .font(.fcBody)
                     .foregroundStyle(Palette.inkSecondary)
                 Spacer(minLength: 0)
-                if let guide = Self.installGuides[tool.kind] {
-                    Link("How to install", destination: guide).font(.fcCaption).foregroundStyle(Palette.accent)
-                }
+                setUp("Install…")
             }
         }
         .padding(.vertical, Space.m)
-        .accessibilityElement(children: .combine)
+    }
+
+    private func setUp(_ title: String) -> some View {
+        ToolSetupButton(title: title).buttonStyle(.plain).font(.fcCaption).foregroundStyle(Palette.accent)
     }
 }

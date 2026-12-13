@@ -71,6 +71,14 @@ struct FingerCodeApp: App {
         .defaultSize(width: 700, height: 680)
         .restorationBehavior(.disabled)
 
+        Window("Set Up Tools", id: WindowID.toolSetup) {
+            ToolSetupView()
+                .environment(model)
+                .tint(Palette.accent)
+        }
+        .defaultSize(width: 700, height: 660)
+        .restorationBehavior(.disabled)
+
         Window("Acknowledgements", id: WindowID.acknowledgements) {
             AcknowledgementsView().tint(Palette.accent)
         }
@@ -92,6 +100,7 @@ enum WindowID {
     static let acknowledgements = "acknowledgements"
     static let claudeCodeNews = "claudeCodeNews"
     static let newProject = "newProject"
+    static let toolSetup = "toolSetup"
 }
 
 /// Light, dark, or whatever the system uses.
@@ -147,6 +156,7 @@ struct AppCommands: Commands {
                 hasSeenTour = false
                 openWindow(id: WindowID.welcome)
             }
+            Button("Set Up Tools…") { openWindow(id: WindowID.toolSetup) }
             Button("What's New in Claude Code") { openWindow(id: WindowID.claudeCodeNews) }
             Button("Acknowledgements") { openWindow(id: WindowID.acknowledgements) }
         }
@@ -199,6 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             project.sessions.terminateAll()
             project.languages.shutdown()
         }
+        AppModel.shared.toolSetup.stop()
         AppModel.shared.stopBridge()
     }
 

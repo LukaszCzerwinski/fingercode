@@ -42,7 +42,7 @@ extension ProjectModel {
     /// something the menus do differently.
     func paletteCommands(
         openAgents: @escaping () -> Void, openSettings: @escaping () -> Void,
-        openNewProject: @escaping () -> Void = {}
+        openNewProject: @escaping () -> Void = {}, openToolSetup: @escaping () -> Void = {}
     ) -> [PaletteCommand] {
         var commands = agentCommands(openAgents: openAgents) + viewCommands() + fileCommands()
         commands.append(
@@ -55,6 +55,7 @@ extension ProjectModel {
             .init(title: "Format Document", group: "Go", isEnabled: activeDocument != nil) { self.formatDocument() })
         commands.append(.init(title: "Project Settings…", group: "App") { self.isShowingSettings = true })
         commands.append(.init(title: "MCP Servers…", group: "Agents") { self.mcp.isShowing = true })
+        commands.append(.init(title: "Set Up Tools…", group: "App") { openToolSetup() })
         commands.append(.init(title: "Add Folder to Workspace…", group: "App") { self.addFolderToWorkspace() })
         commands.append(
             .init(title: "New Project in This Workspace…", group: "App") {
@@ -255,7 +256,8 @@ struct CommandPaletteView: View {
         .onAppear {
             commands = project.paletteCommands(
                 openAgents: { openWindow(id: WindowID.agents) }, openSettings: { openSettings() },
-                openNewProject: { openWindow(id: WindowID.newProject) })
+                openNewProject: { openWindow(id: WindowID.newProject) },
+                openToolSetup: { openWindow(id: WindowID.toolSetup) })
             isFocused = true
         }
         .task {

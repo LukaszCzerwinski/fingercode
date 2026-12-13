@@ -312,3 +312,17 @@ holding only sound, a text file named `broken.mp3`, a `.htaccess` and a `.env.lo
 7. `.htaccess` and `.env.local`. Expected: a gear in the explorer; directives, `%{VARIABLES}`, `[L,R=301]`
    flags, keys, values and comments in their colours; the status bar names Apache Config and Environment.
 
+## Set Up Tools (2026-12-13)
+Run on a Mac with the tools by starting the app's binary with an empty home folder
+(`env -i HOME=<empty folder> CFFIXED_USER_HOME=<the same> SHELL=/bin/zsh PATH=/usr/bin:/bin <binary>`):
+Claude Code is then missing, and what is installed lands in that folder.
+1. Help › Set Up Tools. Expected: Claude Code "Not installed" with the installer's command; nothing has run.
+2. Run in This Window. Expected: a terminal opens at the bottom with the installer's output; when it ends,
+   the row shows the version, the path in `~/.local/bin` and "Not on your PATH" with the next step.
+3. Run that step. Expected: one line added to `~/.zshrc`; the row moves on to "Not signed in".
+4. Git with no identity shows two fields; Save is enabled once both are filled and shows the two commands.
+5. Not checked here, needs a Mac without them: `xcode-select --install` and the wait for the system
+   installer; the download of the GitHub CLI inside the window (the script itself was run separately).
+6. The start panel, the Claude panel's empty state, the Welcome window, Settings › Sessions and the
+   clone sheet each lead to the window when a tool is missing.
+

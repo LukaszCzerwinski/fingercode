@@ -154,6 +154,9 @@ private struct ToolchainSummary: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            if model.tools.contains(where: { !$0.isInstalled }) {
+                ToolSetupButton(title: "Set up what is missing…").buttonStyle(.plain).foregroundStyle(Palette.accent)
+            }
             Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 4)
             Text("\(AppInfo.name) \(AppInfo.version)")
                 .foregroundStyle(Palette.inkTertiary)

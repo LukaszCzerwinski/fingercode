@@ -1,5 +1,6 @@
 import ClaudeBridge
 import DesignSystem
+import FingerCodeCore
 import SwiftUI
 
 /// The agents panel: the roster of sessions, and the active one as steps or as its terminal.
@@ -132,12 +133,18 @@ struct ClaudePanel: View {
                     .padding(.top, Space.s)
                 Button("Import from Claude Code…") { sessions.isImporting = true }.buttonStyle(QuietButtonStyle())
             } else {
-                Text("Claude Code was not found on your PATH. Install it, then refresh.")
-                    .font(.fcBody)
-                    .foregroundStyle(Palette.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button("Refresh environment") { Task { await app.refreshEnvironment() } }
-                    .buttonStyle(QuietButtonStyle())
+                Text(
+                    "Claude Code was not found on this Mac. \(AppInfo.name) can run Anthropic's installer for "
+                        + "you: you see the command before anything happens."
+                )
+                .font(.fcBody)
+                .foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Space.s) {
+                    ToolSetupButton(title: "Install Claude Code…").buttonStyle(PrimaryButtonStyle())
+                    Button("Look Again") { Task { await app.refreshEnvironment() } }
+                        .buttonStyle(QuietButtonStyle())
+                }
             }
             if let error = sessions.launchError {
                 Text(error).font(.fcCaption).foregroundStyle(Palette.error)

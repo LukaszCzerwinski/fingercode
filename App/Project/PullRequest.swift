@@ -49,7 +49,7 @@ extension WorktreesModel {
             }
             guard let gh = project.app.tool(.gh)?.path, let environment = project.app.environment else {
                 throw WorktreeFailure(
-                    message: "The GitHub CLI (gh) was not found. Install it and sign in with gh auth login.")
+                    message: "The GitHub CLI (gh) was not found. Install it and sign in from Help › Set Up Tools.")
             }
             let folder = entry.worktree.path
             guard let remote = try await git.remotes(at: folder).first?.name else {

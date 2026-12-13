@@ -18,6 +18,11 @@ final class AppModel {
     private(set) var environment: ShellEnvironment?
     private(set) var tools: [ToolStatus] = []
     private(set) var isProbing = false
+    /// What the installed tools said they still need, as of the last time they were asked. They are
+    /// asked from the Set Up Tools window only: the GitHub CLI answers by trying its token on GitHub.
+    private(set) var toolAttention: [ToolStatus.Kind: ToolAttention] = [:]
+    /// Installing and setting up those tools, at the user's word.
+    let toolSetup = ToolSetupModel()
     /// What the installed Claude Code offers, read from the CLI itself, and what its last update brought.
     let claudeCode = ClaudeCodeModel()
 
@@ -109,6 +114,7 @@ final class AppModel {
 
     init() {
         store = RecentProjects.load(from: recentsFile)
+        toolSetup.app = self
         publishRecents()
         startBridge()
         notifier.start()
@@ -209,9 +215,17 @@ final class AppModel {
             overrides[.claude] = (path as NSString).expandingTildeInPath
         }
         tools = await ToolchainProbe.probe(in: captured, overrides: overrides)
+        // What is known about a tool that is gone is no longer true.
+        toolAttention = toolAttention.filter { tool($0.key)?.isInstalled == true }
         writeBridgePlugin()
         // Not waited for: sessions can start while the CLI is being asked what it offers.
         Task { await readClaudeCode() }
+    }
+
+    /// Asks the tools found whether an account is signed in and git has an identity.
+    func checkToolSetup() async {
+        guard let environment else { return }
+        toolAttention = await ToolchainProbe.attention(for: tools, in: environment)
     }
 
     /// Writes the plugin again once the installed Claude Code is known, so that events only a newer one
@@ -263,17 +277,8 @@ final class AppModel {
         return openRequests
     }
 
-    func tool(_ kind: ToolStatus.Kind) -> ToolStatus? { tools.first { $0.kind == kind } }
-
     /// Every git command the app ran, for the Git Output panel. Kept in memory only.
     @ObservationIgnored let gitLog = GitCommandLog()
-
-    /// The user's git, run with their shell environment.
-    var git: GitClient {
-        GitClient(
-            executable: tool(.git)?.path ?? URL(fileURLWithPath: "/usr/bin/git"),
-            environment: environment?.variables ?? ProcessInfo.processInfo.environment, commandLog: gitLog)
-    }
 
     func chooseFolder(message: String = "Choose a project folder", prompt: String = "Open") -> URL? {
         let panel = NSOpenPanel()
