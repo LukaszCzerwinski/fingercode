@@ -66,5 +66,8 @@ What was looked at (2026-12-13):
 Checked on 2026-12-13 with builds signed ad hoc and Sparkle's own command-line updater against a local
 feed: 0.1.0 (1) was replaced by a 0.1.1 (2) made by `Tools/appcast.sh`; an image changed after signing, a
 feed changed after signing and a feed signed with another key were each refused; a second release was
-added to an existing feed. A build signed with the Developer ID started with Sparkle loaded. Not checked:
-the update window itself in the app, and a notarised update from the real feed, which need a release.
+added to an existing feed. A build signed with the Developer ID started with Sparkle loaded.
+
+After 0.2.0 was published the same day: a copy with build number 1 and the real key was updated from
+`https://fingercode.dev/appcast.xml` to the notarised 0.2.0 (2) by the command-line updater. Not checked:
+the update window itself in the app (`docs/manual-tests.md`), which needs a release after 0.2.0.

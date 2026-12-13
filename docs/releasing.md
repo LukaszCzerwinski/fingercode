@@ -21,7 +21,8 @@ keychain profile, and Sparkle's EdDSA key in the login keychain (`generate_keys`
    `gh release create v<version> dist/FingerCode-<version>.dmg dist/appcast.xml …`.
    From that moment installed copies are offered the update: `https://fingercode.dev/appcast.xml`
    redirects to `appcast.xml` of the latest release. A release without `appcast.xml` would break the
-   feed until the next one, and a pre-release is never "latest".
+   feed until the next one, and a pre-release is never "latest". GitHub took about a minute to point
+   "latest" at the new release when 0.2.0 was published; until then the feed answers 404.
 7. Update the website's release facts (`src/site.ts` in its repository).
 
 To take a release back, delete it or mark it as a pre-release: the feed then follows the release before.
