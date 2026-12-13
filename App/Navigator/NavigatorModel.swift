@@ -253,9 +253,8 @@ final class NavigatorModel {
 
     // MARK: Moving around
 
-    /// Jumps to a turn. The list lays rows out lazily and estimates the height of rows it has not
-    /// built; after a jump across rows of very different heights it can land elsewhere. So the jump is
-    /// checked against what the list reports and repeated, now with real heights near the target.
+    /// Jumps to a turn. The jump is checked against what the list reports and asked for again: a list
+    /// that is not on screen yet, or whose rows are still being laid out, does not move the first time.
     func go(to turn: Turn.ID, recording: Bool = true) {
         if recording { jumps.willJump(from: currentTurnID ?? conversation?.turns.last?.id, to: turn) }
         jumpTask?.cancel()
@@ -308,6 +307,7 @@ final class NavigatorModel {
         jumpTask?.cancel()
         jumpTask = nil
         follow.follow()
+        listPosition = nil
         hasNewBelow = false
         holdEnd()
         endRequests += 1
@@ -318,7 +318,12 @@ final class NavigatorModel {
     func listScrolled(from old: ScrollFollow.Metrics, to new: ScrollFollow.Metrics, userIsScrolling: Bool) -> Bool {
         var next = follow
         let moves = next.update(from: old, to: new, userIsScrolling: userIsScrolling)
-        if next != follow { follow = next }
+        if next != follow {
+            follow = next
+            // A followed list is held by no turn, so the turn it was held at before is forgotten. Kept,
+            // it would become the list's position again the moment the reader scrolls away from the end.
+            if next.isFollowing, jumpTask == nil { listPosition = nil }
+        }
         if follow.isFollowing, hasNewBelow { hasNewBelow = false }
         holdEnd()
         // A jump that is still settling is not pulled away from its turn.

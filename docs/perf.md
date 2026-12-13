@@ -63,6 +63,12 @@ What changed:
   steps), and parsed Markdown is cached, so a reply is parsed once rather than on every append.
 - Tried and dropped: laying a step's rows out lazily. No measurable gain in this scenario, and lazy rows
   of unknown height make jumping to a step less exact.
+- Since 2026-12-13 the steps themselves are not lazy either (see `docs/DECISIONS.md`). Not measured in
+  the app. In a model of the list (plain wrapped paragraphs, 700 points wide, optimised build, Apple
+  silicon) the first layout took 0.47 s for 1,262 paragraphs and 1.4 s for 3,972, against 0.02 s for the
+  lazy list; four width changes took 0.12 s and 0.34 s. Of 135 real sessions on the same Mac the median
+  had about 100 rows and the largest 3,462, most of them one-line tool calls, which are cheaper than a
+  paragraph.
 
 What is left: in a debug-build sample, FingerCode's own view bodies are under 1 % of main-thread
 samples; about 16 % is SwiftUI's own graph update and layout after each transcript or hook event. The

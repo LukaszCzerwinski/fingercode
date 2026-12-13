@@ -61,6 +61,7 @@ struct ThinkingRow: View {
                 .lineSpacing(3)
                 .foregroundStyle(Palette.inkSecondary)
                 .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

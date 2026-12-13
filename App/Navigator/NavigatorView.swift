@@ -69,8 +69,7 @@ struct NavigatorView: View {
     static let outlineThreshold: CGFloat = 700
 
     /// The turn at the top of the list. Bound both ways: jumping sets it, and scrolling by hand moves it,
-    /// so the outline follows the reader. (`ScrollViewReader.scrollTo` landed in the wrong place when
-    /// rows not yet laid out were much taller than estimated, e.g. a reply of several hundred lines.)
+    /// so the outline follows the reader.
     ///
     /// A list that follows its end is held by no turn. One held at a turn keeps that turn in place when
     /// its room changes, which undoes the move to the end (macOS 27.2: a card opening under the list
@@ -163,7 +162,12 @@ struct NavigatorView: View {
 
     private var turnRows: some View {
         let navigator = project.navigator
-        return LazyVStack(alignment: .leading, spacing: Space.l) {
+        // Every step is laid out, not only those on screen. A lazy stack guesses the height of steps it
+        // has not built, and steps differ by thousands of points: when the reader scrolled up into one,
+        // the guess was replaced by the real height and the text under their eyes moved (in a model of
+        // this list, by 800 to 1,600 points at a time). Sessions have few steps, and a step already
+        // builds all of its rows, so little was saved by leaving the others out.
+        return VStack(alignment: .leading, spacing: Space.l) {
             if conversation.turns.isEmpty {
                 Text(emptyNote)
                     .font(.fcBody)
@@ -246,7 +250,7 @@ private struct TurnView: View, Equatable {
             }
             .frame(width: 22)
             VStack(alignment: .leading, spacing: Space.s) {
-                PromptView(prompt: turn.prompt, isCurrent: isCurrent)
+                PromptView(id: "prompt-\(turn.id)", prompt: turn.prompt, isCurrent: isCurrent)
                 ForEach(turn.items) { item in
                     switch item {
                     case .text(_, let markdown): MarkdownView(markdown)
@@ -283,7 +287,7 @@ private struct TurnView: View, Equatable {
             Text(parts.joined(separator: "  ·  "))
                 .font(.fcCaption)
                 .foregroundStyle(Palette.inkTertiary)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             if !turn.editedFiles.isEmpty {
                 let count = turn.editedFiles.count
                 Button("\(count) file\(count == 1 ? "" : "s") edited") {

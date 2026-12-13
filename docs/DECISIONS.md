@@ -227,3 +227,26 @@ none of the tools.
 - Git's name and e-mail address, when missing, are two fields and `git config --global`, shown before
   they are saved.
 
+## The conversation lays out every step, and cuts no text without a way to read it (2026-12-13, owner)
+Three faults of the Steps view, reported by the owner.
+- Scrolling up made the text jump. The steps were in a lazy stack, which guesses the height of steps it
+  has not built; steps differ by thousands of points, and when one was built above the reader the guess
+  was replaced and what they were reading moved. A model of the list (80 rows of 1 to 80 paragraphs,
+  opened at its end, scrolled to the top 60 points at a time) showed three such moves of 800 to 1,600
+  points; the same list in a plain stack showed none. So the steps are in a plain stack. The cost is
+  the first layout of a long session, see `docs/perf.md`. Sessions have few steps (42 at most in 135
+  real ones) and a step always built all of its rows, so the lazy stack saved little. Not yet seen in
+  the app with a trackpad: the model was scrolled by moving the scroll view, because synthetic wheel
+  events did not reach an off-screen window.
+- With that, a followed list forgets the turn it was held at. The position is nil while the list
+  follows its end, and became the remembered turn the moment the reader scrolled away. This is a
+  precaution: the model's binding was never written, so it could not show whether that moved the list.
+- Lines of a reply ended in "…". A text offered less height than it needs drops lines and shortens the
+  last one; prompts, prose, quotes, headings and thinking now take their full height whatever they are
+  offered. The cause was not reproduced: the stale heights of the lazy stack are the likely source.
+  The two places that cut text on purpose (a compaction summary after 6 lines, command output and
+  notices after 12) had no way to read the rest; they now have Show all. A tool call's one-line summary
+  still shortens its target in the middle, and opening the row shows it whole.
+- `<pasted_content id="…">` and `</pasted_content id="…">`, the lines Claude Code 2.1.346 writes around
+  pasted text, are taken out of prompts where transcripts are read, so the steps, the outline, session
+  titles and Copy Prompt all show what was written. A line counts only when the tag is all of it.

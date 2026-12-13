@@ -90,6 +90,25 @@ import Testing
         #expect(kinds == [.automatic(source: "scheduled"), .automatic(source: "auto-continuation"), .typed])
     }
 
+    @Test func theLinesAroundPastedTextAreNotPartOfThePrompt() {
+        // Recorded with 2.1.346: a prompt that is one paste, and a paste between typed lines.
+        var builder = TranscriptBuilder()
+        let open = "<pasted_content id=\"9b4d\">"
+        let close = "</pasted_content id=\"9b4d\">"
+        builder.user("u1", parent: nil, "\n\n\(open)\nFix the page.\nUse <b> tags.\n\(close)\n")
+        builder.user(
+            "u2", parent: "u1", "Assign these:\n\n\n\(open)\nA, a@example.com\n\(close)\n\n\nThen send.")
+        builder.user("u3", parent: "u2", "Keep <pasted_content> in a sentence, and\n</pasted_content>x as it is.")
+        let turns = TranscriptParser.conversation(from: builder.data, sessionID: "s").turns
+        #expect(
+            turns.map(\.prompt.text) == [
+                "Fix the page.\nUse <b> tags.",
+                "Assign these:\n\nA, a@example.com\n\nThen send.",
+                "Keep <pasted_content> in a sentence, and\n</pasted_content>x as it is.",
+            ])
+        #expect(turns.first?.prompt.headline == "Fix the page.")
+    }
+
     @Test func outputBeforeAnyPromptIsKept() {
         var builder = TranscriptBuilder()
         builder.assistant("a1", parent: nil, message: "m1", block: TranscriptBuilder.text("Carried over"))

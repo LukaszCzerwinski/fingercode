@@ -114,6 +114,8 @@ struct MarkdownView: View {
             .lineSpacing(style.lineSpacing)
             .foregroundStyle(Palette.ink)
             .textSelection(.enabled)
+            // Its full height whatever it is offered: a text given less shortens a line to "…".
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -127,6 +129,7 @@ struct MarkdownView: View {
                     .font(style.body)
                     .monospacedDigit()
                     .foregroundStyle(marker == "☑" ? Palette.success : Palette.inkTertiary)
+                    .fixedSize()
                 prose(text)
             }
             .padding(.leading, CGFloat(min(indent, 12)) * 6)
@@ -136,6 +139,7 @@ struct MarkdownView: View {
                 .font(style.body)
                 .lineSpacing(style.lineSpacing)
                 .foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, Space.m)
                 .overlay(alignment: .leading) { Rectangle().fill(Palette.line).frame(width: 2) }
                 .textSelection(.enabled)
@@ -154,6 +158,7 @@ struct MarkdownView: View {
             .font(.system(size: style.headingSize(level), weight: level <= 2 ? .bold : .semibold))
             .foregroundStyle(Palette.ink)
             .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
         if style == .document, level <= 2 {
             // The two top levels divide the page.
             VStack(alignment: .leading, spacing: 7) {

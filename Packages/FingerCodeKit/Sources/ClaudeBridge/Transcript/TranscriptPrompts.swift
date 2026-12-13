@@ -95,6 +95,7 @@ enum UserEntryDecoder {
     }
 
     private static func prompt(text: String, body: MessageBody, automaticSource: String?) -> Prompt? {
+        let text = TranscriptTags.strippingPasteMarks(text)
         if let automaticSource {
             var shown = text
             if text.hasPrefix("<task-notification>"), let summary = TranscriptTags.inner("summary", in: text[...]) {
@@ -139,6 +140,39 @@ enum TranscriptTags {
             let close = text.range(of: "</\(tag)>", range: open.upperBound..<text.endIndex)
         else { return nil }
         return text[open.upperBound..<close.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// A prompt without the lines Claude Code puts around pasted text: `<pasted_content id="9b4d">` before
+    /// it and `</pasted_content id="9b4d">` after it (seen with 2.1.346). They tell the model which part
+    /// was pasted and are not something the user wrote. The pasted text stays, set off by one empty line.
+    static func strippingPasteMarks(_ text: String) -> String {
+        guard text.contains("pasted_content") else { return text }
+        var kept: [Substring] = []
+        var afterMark = false
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let isEmpty = line.allSatisfy(\.isWhitespace)
+            if isPasteMark(line) {
+                // What was typed before the paste keeps one empty line between itself and the paste.
+                while let last = kept.last, last.allSatisfy(\.isWhitespace) { kept.removeLast() }
+                if !kept.isEmpty { kept.append("") }
+                afterMark = true
+            } else if !(isEmpty && afterMark) {
+                kept.append(line)
+                afterMark = false
+            }
+        }
+        return kept.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Whether a line is nothing but an opening or closing `pasted_content` tag.
+    private static func isPasteMark(_ line: Substring) -> Bool {
+        let line = line.trimmingCharacters(in: .whitespaces)
+        guard line.hasSuffix(">"), !line.dropLast().contains(">") else { return false }
+        for opening in ["<pasted_content", "</pasted_content"] where line.hasPrefix(opening) {
+            let rest = line.dropFirst(opening.count)
+            return rest == ">" || rest.hasPrefix(" ")
+        }
+        return false
     }
 
     /// Command output is recorded with the terminal's colour sequences; a text view has no use for them.
