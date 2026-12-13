@@ -24,12 +24,16 @@ struct SessionSteps: View {
                     AskDock(tab: tab)
                     ComposerView(tab: tab, room: room)
                 }
-            } else {
-                Text(navigator.loadError ?? "Reading the conversation…")
+            } else if let error = navigator.loadError {
+                Text(error)
                     .font(.fcBody)
-                    .foregroundStyle(navigator.loadError == nil ? Palette.inkSecondary : Palette.error)
+                    .foregroundStyle(Palette.error)
+                    .textSelection(.enabled)
                     .padding(Space.xl)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                // One loader per session: opening another starts its wait again.
+                ConversationLoader().id(session.id)
             }
         }
         .onGeometryChange(for: CGFloat.self) {
