@@ -155,14 +155,19 @@ extension ExplorerController {
             look.depth = row.depth
             look.isRenaming = renamingPath == node.path
             // What an agent is doing here right now: to the file itself, or somewhere inside a closed folder.
+            // An open folder shows its files, and they carry the mark themselves.
             if node.isDirectory {
-                look.agentWork = !row.isExpanded && agentFiles.contains(folder: row.relativePath) ? .reading : nil
+                look.agentWork = row.isExpanded ? nil : agentFiles.kind(ofFolder: row.relativePath)
             } else {
                 look.agentWork = agentFiles.kind(ofFile: row.relativePath)
             }
         case .workspace:
             look.depth = row.depth + 1
-            look.agentWork = node.isDirectory ? nil : agentFiles.kind(ofPath: node.path)
+            if node.isDirectory {
+                look.agentWork = row.isExpanded ? nil : agentFiles.kind(ofFolderPath: node.path)
+            } else {
+                look.agentWork = agentFiles.kind(ofPath: node.path)
+            }
         }
         look.spoken = spokenText(for: row, look, in: tree)
         return look
@@ -173,6 +178,7 @@ extension ExplorerController {
             var text = "\(look.name), \(look.isDirectory ? "folder" : "file") in \(tree.root.lastPathComponent)"
             if look.isDirectory, look.isExpanded { text += ", expanded" }
             if let badge = look.badge { text += ", " + badge.accessibilityName }
+            if look.isDirectory, look.agentWork != nil { text += ", an agent is working inside" }
             return text
         }
         var parts = [look.name, look.isDirectory ? (look.isExpanded ? "folder, expanded" : "folder") : "file"]
