@@ -8,19 +8,23 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: 0.1.0
-    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.2.0
+    CURRENT_PROJECT_VERSION: 2
     DEAD_CODE_STRIPPING: YES
 packages:
   FingerCodeKit:
     path: Packages/FingerCodeKit
+  # Updates of the app itself (docs/adr/0011-updates.md). Pinned exactly, like the other dependencies.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 targets:
   FingerCode:
     type: application
     platform: macOS
     sources:
       - path: App
-        excludes: [Info.plist]
+        excludes: [Info.plist, AdHoc.entitlements]
     info:
       path: App/Info.plist
       properties:
@@ -29,6 +33,12 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.developer-tools
         NSHumanReadableCopyright: "© 2026 onefinger.dev"
+        # Updates (docs/adr/0011-updates.md). The feed and each update must be signed with the private half
+        # of this key. SUEnableAutomaticChecks is left out on purpose: the user is asked first.
+        SUFeedURL: https://fingercode.dev/appcast.xml
+        SUPublicEDKey: OgnOobb1pfTE3mnVL0XZDBYDjqHyWwLNc0DBJdNtx54=
+        SUVerifyUpdateBeforeExtraction: true
+        SURequireSignedFeed: true
         CFBundleURLTypes:
           - CFBundleURLName: dev.onefinger.fingercode.reference
             CFBundleTypeRole: Viewer
@@ -68,6 +78,7 @@ targets:
         product: SearchKit
       - package: FingerCodeKit
         product: LanguageServerKit
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.onefinger.fingercode
@@ -79,6 +90,9 @@ targets:
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""
+        # A build signed ad hoc has no team, and the hardened runtime then refuses to load Sparkle. The
+        # entitlement lifts that for builds made here; Tools/dist.sh leaves it out of a Developer ID build.
+        CODE_SIGN_ENTITLEMENTS: App/AdHoc.entitlements
   fingercode-hook:
     type: tool
     platform: macOS

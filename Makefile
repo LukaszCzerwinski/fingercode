@@ -2,7 +2,7 @@ DERIVED := build
 SCHEME := FingerCode
 APP := $(DERIVED)/Build/Products/Debug/FingerCode.app
 
-.PHONY: project build release dist acknowledgements test lint format run clean claude-check
+.PHONY: project build release dist appcast acknowledgements test lint format run clean claude-check
 
 project:
 	xcodegen generate --quiet
@@ -19,6 +19,10 @@ release: project
 # A signed disk image in dist/. See Tools/dist.sh for SIGN_IDENTITY and NOTARY_PROFILE.
 dist:
 	Tools/dist.sh
+
+# The update feed for the image `make dist` made, in dist/appcast.xml. See docs/releasing.md.
+appcast:
+	Tools/appcast.sh
 
 # The licences of linked packages, shown in Help › Acknowledgements. Run after changing a dependency.
 acknowledgements:

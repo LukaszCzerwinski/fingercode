@@ -56,7 +56,8 @@ Some limits are part of the design, and a change that crosses them will not be m
 
 - It never signs the user in, and never reads, stores or forwards credentials.
 - It does not talk to a model itself and does not bundle or modify Claude Code.
-- It sends nothing anywhere: no telemetry.
+- It sends nothing about the user or their work anywhere: no telemetry. Its only request of its own is
+  the check for its own updates, which the user is asked about first.
 - It does not change the user's Claude Code settings.
 
 ## Licence

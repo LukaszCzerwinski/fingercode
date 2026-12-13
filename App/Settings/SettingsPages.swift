@@ -41,6 +41,7 @@ struct GeneralSettings: View {
                 Toggle("Notify when a session needs me", isOn: $notifyAboutSessions).toggleStyle(.switch)
             }
         }
+        UpdateSettings()
     }
 }
 
@@ -279,10 +280,26 @@ struct IntegrationSettings: View {
 }
 
 struct PrivacySettings: View {
+    private var updatesValue: String {
+        guard AppUpdater.shared.isAvailable else { return "Not in this build" }
+        return AppUpdater.shared.checksAutomatically ? "Daily" : "Only when you ask"
+    }
+
     var body: some View {
         SettingsSection(title: "What FingerCode does with your data") {
-            SettingsRow(title: "Telemetry", detail: "\(AppInfo.name) sends nothing anywhere.") {
+            SettingsRow(
+                title: "Telemetry",
+                detail: "\(AppInfo.name) sends nothing about you, your projects or your sessions anywhere."
+            ) {
                 SettingsValue(text: "None")
+            }
+            SettingsRow(
+                title: "Updates of \(AppInfo.name)",
+                detail: "The one request \(AppInfo.name) makes itself: the list of versions from fingercode.dev, "
+                    + "once a day if you allow it, and a new version from GitHub when you install one. It "
+                    + "carries the version you have and nothing else. Change it in General."
+            ) {
+                SettingsValue(text: updatesValue)
             }
             SettingsRow(
                 title: "Account and sign-in",

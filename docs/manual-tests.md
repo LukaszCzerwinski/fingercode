@@ -297,6 +297,23 @@ and `-claudeExecutablePath "$PWD/Tools/fake-claude"`.
 10. Start again at 9.1.4, put another app in front, update the fake and leave the app alone. Expected:
     within ten minutes the status bar says "what's new" although the app was never brought forward.
 
+## Updates of FingerCode (2026-12-13)
+Needs a release build signed with the Developer ID, and a published release newer than it; a debug build
+does not update. Not run yet: there is no release with an updater to update from. What was checked
+without the app's window is at the end of `docs/adr/0011-updates.md`.
+1. Install the older release build, open it and quit it; open it again. Expected: on this second launch
+   Sparkle asks whether FingerCode may check for updates automatically. Before an answer, Settings ›
+   General › Updates shows the check as off and Settings › Privacy says "Only when you ask".
+2. Answer yes. Expected: the toggle in General is on, Privacy says "Daily".
+3. FingerCode › Check for Updates…. Expected: a window with the newer version and its release notes, as
+   in `docs/releases/<version>.md`.
+4. With a session working and a file unsaved, choose Install Update. Expected: the question about the
+   working session, then the one about the unsaved file; Cancel in either leaves the app running.
+5. Install. Expected: the app starts again as the newer version; General shows the new version and build.
+6. Check for Updates… again. Expected: "You're up to date".
+7. A debug build (`make run`). Expected: Check for Updates… is dimmed and General says that a development
+   build is not updated.
+
 ## Pictures, films, sounds and configuration files
 A folder with an SVG that has a `<script>` and an `<image href="https://…">`, an MP4 or MOV film, an MP3, an MP4
 holding only sound, a text file named `broken.mp3`, a `.htaccess` and a `.env.local`.

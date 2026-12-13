@@ -26,9 +26,19 @@ sign() { codesign --force --timestamp=none --options runtime --sign "$IDENTITY" 
 if [ "$IDENTITY" != "-" ]; then
     sign() { codesign --force --timestamp --options runtime --sign "$IDENTITY" "$@"; }
 fi
-find "$APP/Contents/Frameworks" "$APP/Contents/Helpers" -type f \( -name "*.dylib" -o -perm +111 \) 2>/dev/null \
-    | while read -r item; do sign "$item"; done
-sign "$APP"
+# Sparkle's parts in the order its documentation gives, each as a bundle and never with --deep: the
+# downloader keeps the entitlements it was built with.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+sign "$SPARKLE/Versions/B/XPCServices/Installer.xpc"
+sign --preserve-metadata=entitlements "$SPARKLE/Versions/B/XPCServices/Downloader.xpc"
+sign "$SPARKLE/Versions/B/Autoupdate"
+sign "$SPARKLE/Versions/B/Updater.app"
+sign "$SPARKLE"
+find "$APP/Contents/Frameworks" -maxdepth 1 -type f -name "*.dylib" | while read -r item; do sign "$item"; done
+find "$APP/Contents/Helpers" -type f -perm +111 | while read -r item; do sign "$item"; done
+# Signed ad hoc, the app has no team and may load Sparkle only with library validation off. With a
+# Developer ID everything in the bundle is of one team, and the app is signed without that entitlement.
+if [ "$IDENTITY" = "-" ]; then sign --entitlements App/AdHoc.entitlements "$APP"; else sign "$APP"; fi
 codesign --verify --strict --deep "$APP"
 
 rm -rf "$OUT/stage" "$DMG"
@@ -50,3 +60,4 @@ fi
 
 echo "$DMG"
 shasum -a 256 "$DMG"
+echo "Next: Tools/appcast.sh writes the update feed for this image (docs/releasing.md)."

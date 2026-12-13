@@ -103,8 +103,11 @@ The screenshots show a demo workspace of three project folders, driven by a stan
 - It does not sign you in, and never reads, stores or forwards your credentials. Signing in and your plan
   belong to Claude Code. Set Up Tools can start a tool's own sign-in in a terminal; you do the signing in.
 - It does not install anything by itself. A missing tool is installed by its own installer, by a command
-  you are shown first and start yourself.
-- It does not send anything anywhere. There is no telemetry.
+  you are shown first and start yourself. Its own updates are installed when you say so, unless you choose
+  to have them installed for you.
+- It does not send anything about you, your projects or your sessions anywhere. There is no telemetry.
+  The one request it makes itself is the check for its own updates, described under
+  [Updates](#updates), and it asks before the first one.
 - It does not use your limits on its own. Asking Claude Code what it offers sends no prompt. The one thing
   that does, a summary of an update, runs when you click it or choose to have it.
 - It does not change your Claude Code settings. Its plugin and status line are loaded per session with
@@ -131,6 +134,21 @@ button, as you. Nothing is installed or changed without that.
 The download is signed with a Developer ID and notarised by Apple, so it opens without a Gatekeeper
 warning. This build is for Apple silicon Macs; on an Intel Mac, build from source.
 
+## Updates
+
+From 0.2.0 on, FingerCode updates itself, with [Sparkle](https://sparkle-project.org). The second time you
+open FingerCode it asks whether it may look for updates. If you agree, it reads a list of versions from
+`fingercode.dev` once a day; the request carries the version you have and nothing about you or your work.
+When there is a newer version you are shown what changed and choose when to install it; Settings › General
+can have updates installed for you, and can turn the daily check off. FingerCode › Check for Updates…
+looks at once.
+
+An update is installed only if it carries the project's signature (an EdDSA key, on the list of versions
+and on the download) and is signed with the same Developer ID and notarised by Apple.
+
+0.1.0 cannot update itself: download the newer disk image once, from the
+[releases page](https://github.com/LukaszCzerwinski/fingercode/releases).
+
 ## Building from source
 
 You need Xcode 16 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen),
@@ -150,6 +168,7 @@ make release   # optimised build
 `make dist` makes `dist/FingerCode-<version>.dmg`. Without settings it signs ad hoc, which is enough to
 try the image on your own Mac. For a download others can open, set `SIGN_IDENTITY` to a "Developer ID
 Application" certificate and `NOTARY_PROFILE` to a `notarytool` keychain profile; see `Tools/dist.sh`.
+`make appcast` then writes the update feed; the whole of a release is in `docs/releasing.md`.
 
 ### Installing your own build
 
@@ -162,7 +181,7 @@ copied to another Mac is refused until it is signed with a Developer ID and nota
 ## How the code is laid out
 
 - `App/`: the macOS app (SwiftUI and AppKit), one folder per area: `Sessions`, `Navigator`, `Editor`,
-  `Git`, `Project`, `Search`, `Settings`, `Usage`, `Agents`, `Welcome`.
+  `Git`, `Project`, `Search`, `Settings`, `Usage`, `Agents`, `Welcome`, `Updates`.
 - `Packages/FingerCodeKit/`: a Swift package with the parts that have no UI and are unit-tested:
 
   | Module | What is in it |
@@ -192,11 +211,8 @@ open build/Build/Products/Debug/FingerCode.app --args -claudeExecutablePath "$PW
 
 ## Status
 
-In development, version 0.1. Expect rough edges, and please
+In development, version 0.2. Expect rough edges, and please
 [report them](https://github.com/LukaszCzerwinski/fingercode/issues).
-
-Not there yet: automatic updates. For now, a new version means downloading the new disk image from
-the [releases page](https://github.com/LukaszCzerwinski/fingercode/releases).
 
 ## Contributing
 
@@ -215,7 +231,8 @@ need something like this built, or want to work together, get in touch through
 [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) (MIT),
 [CodeEditTextView](https://github.com/CodeEditApp/CodeEditTextView) (MIT),
 [swift-tree-sitter](https://github.com/tree-sitter/swift-tree-sitter) (BSD-3-Clause) and tree-sitter
-grammars for Swift, TypeScript, JavaScript, Python, JSON, Markdown, HTML, CSS and PHP (MIT). JetBrains Mono is bundled
+grammars for Swift, TypeScript, JavaScript, Python, JSON, Markdown, HTML, CSS and PHP (MIT).
+[Sparkle](https://github.com/sparkle-project/Sparkle) (MIT) installs updates. JetBrains Mono is bundled
 under the SIL Open Font License.
 
 ## Licence

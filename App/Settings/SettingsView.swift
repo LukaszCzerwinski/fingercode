@@ -22,7 +22,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .general: "Startup, appearance and notifications."
+        case .general: "Startup, appearance, notifications and updates."
         case .editor: "Type size and language servers."
         case .shortcuts: "Click a shortcut, then press the new keys. Esc cancels, ⌫ leaves the command without one."
         case .sessions:
@@ -34,7 +34,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .integration:
             "How FingerCode and Claude Code talk to each other. Everything is set up per session and "
                 + "stays on this Mac."
-        case .privacy: "What leaves this Mac: nothing."
+        case .privacy: "What leaves this Mac: nothing about you or your work."
         }
     }
 

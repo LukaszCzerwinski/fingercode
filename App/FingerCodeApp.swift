@@ -171,6 +171,7 @@ struct AppCommands: Commands {
                         ])
                 ])
             }
+            CheckForUpdatesButton()
         }
         CommandGroup(replacing: .newItem) {
             Button("New Project…") {
@@ -194,6 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppearanceChoice.stored.apply()
         TitleBarZoom.install()
+        AppUpdater.shared.start()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
