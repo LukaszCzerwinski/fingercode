@@ -56,6 +56,10 @@ final class ProjectModel {
     var switcherNudges = 0
     /// Non-nil while the Delegate sheet is showing.
     var delegation: DelegationDraft?
+    /// The field with the keyboard when it has a use for ⌘Return of its own; nil otherwise. A button's
+    /// shortcut acts in the whole window, before the field with focus sees the key: without this, ⌘Return
+    /// in a written prompt would commit, or accept a change the prompt argues against.
+    var commandReturnField: CommandReturnField?
     let changes = ChangesModel()
     let sidebar = SidebarModel()
 

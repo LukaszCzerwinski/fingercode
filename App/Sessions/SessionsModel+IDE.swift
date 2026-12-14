@@ -1,5 +1,6 @@
 import ClaudeBridge
 import EditorKit
+import FingerCodeCore
 import Foundation
 
 extension SessionsModel {
@@ -55,22 +56,66 @@ extension ProjectModel {
         activeDocument.map { IDESelection(filePath: $0.url.path, text: $0.text, range: $0.selection) }
     }
 
-    var canMentionSelection: Bool { activeDocument != nil && sessions.activeClaude?.ide?.isConnected == true }
+    /// An editor with a file, and a session to tell about it. The session need not be connected to the
+    /// editor: the reference is written into its prompt either way.
+    var canMentionSelection: Bool { activeDocument != nil && sessions.activeClaude?.isRunning == true }
 
-    /// Puts `@file#Lx-y` for the editor's selection into the active session's prompt and moves focus there.
+    /// Puts a reference to the editor's selection (`@file#L24-26`), or to its file when nothing is selected,
+    /// into the active session's prompt, and gives that prompt the keyboard so the rest can be typed.
+    ///
+    /// A session shown as steps gets it in its prompt field, as a marker where the caret was. One shown as
+    /// its terminal gets it in Claude Code's own input line: through the editor connection, the way Claude
+    /// Code takes a mention from an editor, or typed there when the session is not connected.
     func mentionSelectionInSession() {
-        guard let document = activeDocument, let tab = sessions.activeClaude, let ide = tab.ide else { return }
-        let selection = IDESelection(filePath: document.url.path, text: document.text, range: document.selection)
-        var lines: ClosedRange<Int>?
-        if !selection.text.isEmpty {
-            // An end at the start of a line does not take that line in.
-            let last = selection.endCharacter == 0 ? max(selection.startLine, selection.endLine - 1) : selection.endLine
-            lines = selection.startLine...last
+        guard let document = activeDocument, let tab = sessions.activeClaude, tab.isRunning else { return }
+        let lines = Self.mentionedLines(in: document)
+        // Counted from where the session's mentions count from (see `ComposerView`), lines from 1.
+        let reference = ComposerState.reference(
+            to: document.url.path, projectRoot: (tab.workspaceFolder ?? root).path,
+            lines: lines.map { ($0.lowerBound + 1)...($0.upperBound + 1) })
+        if mentionGoesToPromptField(of: tab) {
+            showConversationOfActiveSession()
+            if isShowingSteps(of: tab) {
+                tab.composer.mention(reference)
+                tab.composer.requestFocus()
+                return
+            }
         }
-        ide.mention(filePath: document.url.path, lines: lines)
         sessions.panels.claudeVisible = true
+        navigator.isShowingHistory = false
+        if let ide = tab.ide, ide.isConnected {
+            ide.mention(filePath: document.url.path, lines: lines)
+        } else {
+            tab.terminal?.paste(reference + " ")
+        }
+        // The terminal takes the keyboard once it is back in the panel.
         sessions.select(tab)
-        sessions.focusSoon(tab)
+    }
+
+    /// Whether a mention for `tab` goes into its prompt field rather than its terminal: whichever of the two
+    /// the panel shows, or will show once it is opened. A session with no conversation yet has only its
+    /// terminal.
+    private func mentionGoesToPromptField(of tab: SessionTab) -> Bool {
+        guard tab.currentSessionID != nil else { return false }
+        if isShowingSteps(of: tab) { return true }
+        if !navigator.isShowingHistory { return false }
+        // The panel holds other history: the session comes back the way sessions are shown.
+        let prefersSteps = UserDefaults.standard.object(forKey: AgentViewMode.settingKey) as? Bool
+        return prefersSteps ?? AgentViewMode.startsWithSteps
+    }
+
+    private func isShowingSteps(of tab: SessionTab) -> Bool {
+        guard let sessionID = tab.currentSessionID else { return false }
+        return navigator.isShowingHistory && navigator.openSession?.id == sessionID
+    }
+
+    /// The selected lines, 0-based and inclusive; nil when nothing is selected. An end at the start of a
+    /// line does not take that line in.
+    private static func mentionedLines(in document: EditorDocument) -> ClosedRange<Int>? {
+        let selection = IDESelection(filePath: document.url.path, text: document.text, range: document.selection)
+        guard !selection.text.isEmpty else { return nil }
+        let last = selection.endCharacter == 0 ? max(selection.startLine, selection.endLine - 1) : selection.endLine
+        return selection.startLine...last
     }
 }
 

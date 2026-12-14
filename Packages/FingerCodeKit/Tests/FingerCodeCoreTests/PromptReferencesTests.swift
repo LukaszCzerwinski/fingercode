@@ -24,6 +24,29 @@ import Testing
         #expect(segments("@src in /tmp") == [.reference(text: "@src", path: "/p/src"), .text(" in /tmp")])
     }
 
+    @Test func linesOfAFileAreAPartOfItsReference() {
+        #expect(
+            segments("@src/a.ts#L24-26 use a Map") == [
+                .reference(text: "@src/a.ts#L24-26", path: "/p/src/a.ts"), .text(" use a Map"),
+            ])
+        #expect(
+            segments("see /tmp/shot.png#L3") == [
+                .text("see "), .reference(text: "/tmp/shot.png#L3", path: "/tmp/shot.png"),
+            ])
+        // Only a suffix of digits names lines; anything else is part of the name.
+        #expect(segments("@src/a.ts#L2-x") == [.text("@src/a.ts#L2-x")])
+        #expect(segments("@src/a.ts#Lx") == [.text("@src/a.ts#Lx")])
+        #expect(PromptReferences.lines(of: "@src/a.ts#L24-26") == 24...26)
+        #expect(PromptReferences.lines(of: "@src/a.ts#L9") == 9...9)
+        #expect(PromptReferences.lines(of: "@src/a.ts") == nil)
+        #expect(PromptReferences.lines(of: "@src/a.ts#L26-24") == nil)
+        #expect(PromptReferences.lines(of: "@src/a.ts#L0") == nil)
+        #expect(PromptReferences.lines(of: "#L5") == nil)
+        #expect(PromptReferences.path(of: "@src/a.ts#L1-2", projectRoot: "/p") == "/p/src/a.ts")
+        #expect(PromptReferences.path(of: "/tmp/x#L1", projectRoot: "/p") == "/tmp/x")
+        #expect(PromptReferences.lineSuffix(4...4) == "#L4" && PromptReferences.lineSuffix(4...9) == "#L4-9")
+    }
+
     @Test func whatIsNotThereStaysText() {
         let prose = "mail me@src/a.ts or @nope.ts, @README.md."
         #expect(segments(prose) == [.text(prose)])

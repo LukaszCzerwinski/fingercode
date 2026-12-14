@@ -17,11 +17,16 @@ final class ChangesModel {
         var note: String?
     }
 
-    /// Several files' changes shown read-only: what a step of a session edited, or what a branch adds.
+    /// Several files' changes shown read-only: what a step of a session edited, one edit of it, or what
+    /// a branch adds.
     struct Review: Equatable {
         var title: String
         var detail: String
         var files: [GitDiff.FileDiff]
+        /// The folder the files' relative paths count from; nil for the repository Changes shows.
+        var root: String?
+        /// The tool call whose edit this is, when it is one.
+        var callID: String?
     }
 
     private(set) var review: Review?
@@ -36,6 +41,9 @@ final class ChangesModel {
     private(set) var showsGitOutput = false
     /// Lines of an untracked file shown at most; the rest is counted.
     nonisolated static let untrackedLineLimit = 2000
+    /// Called whenever something is opened in the editor area, which brings the editor back into view
+    /// if it was put away beside the agents.
+    @ObservationIgnored var onShow: (() -> Void)?
 
     static func staged(in status: GitStatus?) -> [GitStatus.Entry] {
         (status?.entries ?? []).filter(\.isStaged)
@@ -58,6 +66,7 @@ final class ChangesModel {
         conflictPath = nil
         showsGitOutput = false
         shown = Shown(path: entry.path, isStaged: staged, isUntracked: entry.kind == .untracked)
+        onShow?()
         await reloadShown(in: project)
     }
 
@@ -71,11 +80,13 @@ final class ChangesModel {
     func showGitOutput() {
         closeDiff()
         showsGitOutput = true
+        onShow?()
     }
 
     func showConflict(_ path: String) {
         closeDiff()
         conflictPath = path
+        onShow?()
     }
 
     func show(_ review: Review) {
@@ -83,6 +94,7 @@ final class ChangesModel {
         conflictPath = nil
         showsGitOutput = false
         self.review = review
+        onShow?()
     }
 
     /// What `branch` adds since it left `base`, as one read-only review.

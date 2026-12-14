@@ -17,8 +17,8 @@ struct PromptField: NSViewRepresentable {
     let onFocus: (Bool) -> Void
     /// The height the whole prompt needs.
     let onHeight: (CGFloat) -> Void
-    /// A marker was double-clicked.
-    let onOpen: (String) -> Void
+    /// A marker was double-clicked: its file, and the first line it names (from 1).
+    let onOpen: (String, Int?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 

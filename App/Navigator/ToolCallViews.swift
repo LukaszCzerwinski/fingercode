@@ -7,39 +7,75 @@ struct DisclosureRow<Summary: View, Detail: View>: View {
     @Environment(ProjectModel.self) private var project
     let id: String
     let accessibilityLabel: String
+    /// What a click on the row does instead of opening it in place; the chevron still opens it in place.
+    var show: (() -> Void)?
+    /// Whether what `show` shows is on screen.
+    var isShown = false
     @ViewBuilder let summary: Summary
     @ViewBuilder let detail: Detail
 
     var body: some View {
         let isExpanded = project.navigator.isExpanded(id)
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                project.navigator.toggle(id)
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Palette.inkTertiary)
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .frame(width: 10)
-                    summary
+            Group {
+                if let show {
+                    HStack(spacing: 6) {
+                        Button {
+                            project.navigator.toggle(id)
+                        } label: {
+                            chevron(isExpanded).frame(minHeight: 20).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .help(isExpanded ? "Hide the details" : "Show the details here")
+                        .accessibilityLabel(isExpanded ? "Hide the details" : "Show the details here")
+                        Button(action: show) {
+                            HStack(spacing: 6) { summary }.frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .accessibilityLabel(accessibilityLabel)
+                        .help("Show this change in the editor area")
+                        .accessibilityHint("Shows the change in the editor area")
+                        .accessibilityAddTraits(isShown ? .isSelected : [])
+                    }
+                } else {
+                    Button {
+                        project.navigator.toggle(id)
+                    } label: {
+                        HStack(spacing: 6) {
+                            chevron(isExpanded)
+                            summary
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .focusEffectDisabled()
+                    .accessibilityLabel(accessibilityLabel)
+                    .accessibilityValue(isExpanded ? "expanded" : "collapsed")
                 }
-                // Collapsed, a call is one line of the step's trace; it gets a frame only when opened.
-                .padding(.horizontal, isExpanded ? Space.s : 0)
-                .frame(minHeight: isExpanded ? 26 : 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
             }
-            .buttonStyle(.plain)
-            .focusEffectDisabled()
-            .accessibilityLabel(accessibilityLabel)
-            .accessibilityValue(isExpanded ? "expanded" : "collapsed")
+            // Collapsed, a call is one line of the step's trace; it gets a frame only when opened.
+            .padding(.horizontal, isExpanded || isShown ? Space.s : 0)
+            .frame(minHeight: isExpanded ? 26 : 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isShown ? Palette.accent.opacity(0.16) : .clear, in: .rect(cornerRadius: Radius.control))
             if isExpanded {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 detail.padding(Space.m)
             }
         }
         .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(isExpanded ? Palette.line : .clear))
+    }
+
+    private func chevron(_ isExpanded: Bool) -> some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(Palette.inkTertiary)
+            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+            .frame(width: 10)
     }
 }
 
@@ -106,8 +142,22 @@ struct ToolCallRow: View {
         }
     }
 
+    /// An edit with its lines on record is shown in the editor area, where there is room to read it.
+    private var showsInEditor: Bool { call.fileEdit?.hunks.isEmpty == false }
+
+    /// What a click on the row does instead of opening it in place: an edit is shown in the editor area.
+    private var showChange: (() -> Void)? {
+        guard showsInEditor else { return nil }
+        // Made on the click, not each time the list is drawn.
+        let (call, changes, root) = (call, project.changes, project.root.path)
+        return { changes.show(ChangesModel.Review(call: call, projectRoot: root)) }
+    }
+
     var body: some View {
-        DisclosureRow(id: call.id, accessibilityLabel: "\(title) \(shortTarget)") {
+        DisclosureRow(
+            id: call.id, accessibilityLabel: "\(title) \(shortTarget)", show: showChange,
+            isShown: showsInEditor && project.changes.review?.callID == call.id
+        ) {
             Image(systemName: symbol)
                 .font(.system(size: 11))
                 .foregroundStyle(Palette.inkSecondary)

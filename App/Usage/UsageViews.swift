@@ -104,6 +104,7 @@ struct UsageStatusItem: View {
             .buttonStyle(.plain)
             .help("Claude usage: limits and context of every session")
             .accessibilityLabel("Claude usage")
+            .accessibilityValue(spokenSummary(at: timeline.date))
             .popover(isPresented: $isShowingDetails, arrowEdge: .top) {
                 UsagePopover(now: timeline.date)
             }
@@ -120,11 +121,14 @@ enum UsageFormat {
         }
     }
 
-    /// `2h 14m`, `14m`, `now`.
+    /// `3d 23h`, `2h 14m`, `14m`, `now`: whole days alone would put a reset on Friday three days off on a Monday.
     static func remaining(until end: Date, from now: Date) -> String {
         let minutes = Int(max(0, end.timeIntervalSince(now)) / 60)
         if minutes == 0 { return "now" }
-        if minutes >= 48 * 60 { return "\(minutes / (24 * 60))d" }
+        if minutes >= 48 * 60 {
+            let (days, hours) = (minutes / (24 * 60), minutes % (24 * 60) / 60)
+            return hours == 0 ? "\(days)d" : "\(days)d \(hours)h"
+        }
         if minutes >= 60 { return "\(minutes / 60)h \(minutes % 60)m" }
         return "\(minutes)m"
     }
@@ -133,6 +137,22 @@ enum UsageFormat {
         Calendar.current.isDate(date, inSameDayAs: now)
             ? date.formatted(date: .omitted, time: .shortened)
             : date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+    }
+}
+
+extension UsageStatusItem {
+    /// What the item shows, in words: the label alone would leave VoiceOver with only "Claude usage".
+    fileprivate func spokenSummary(at now: Date) -> String {
+        let usage = app.usage
+        if let limit = usage.current(usage.fiveHour, at: now) {
+            let left = UsageFormat.remaining(until: limit.resetsAt, from: now)
+            return "Five-hour limit, \(Int(limit.usedPercentage.rounded())) percent used, resets in \(left)"
+        }
+        if let window = usage.localWindow, window.end > now {
+            let left = UsageFormat.remaining(until: window.end, from: now)
+            return "\(TokenCount.short(window.billableTokens)) tokens in this five-hour window, closes in \(left)"
+        }
+        return ""
     }
 }
 

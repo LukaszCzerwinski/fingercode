@@ -15,8 +15,8 @@ final class PromptTextView: NSTextView {
     /// Returns whether the key was used.
     var onKey: (PromptKey) -> Bool = { _ in false }
     var onFocus: (Bool) -> Void = { _ in }
-    /// A marker was double-clicked: the path of its file.
-    var onOpen: (String) -> Void = { _ in }
+    /// A marker was double-clicked: the path of its file, and the first line it names (from 1).
+    var onOpen: (String, Int?) -> Void = { _, _ in }
     /// Set while the text is being changed to match the draft, not by the user.
     private(set) var isShowingDraft = false
 
@@ -179,7 +179,7 @@ final class PromptTextView: NSTextView {
 
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 2, let marker = marker(at: convert(event.locationInWindow, from: nil)) {
-            onOpen(marker.path)
+            onOpen(marker.path, marker.lines?.lowerBound)
             return
         }
         super.mouseDown(with: event)

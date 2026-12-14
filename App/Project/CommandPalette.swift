@@ -112,6 +112,10 @@ extension ProjectModel {
             .init(title: "Write a Prompt", group: "Agents", shortcut: "⌘L", isEnabled: session?.isRunning == true) {
                 self.focusComposer()
             },
+            .init(
+                title: "Mention Selection in Session", group: "Agents", shortcut: "⌥⌘K",
+                isEnabled: canMentionSelection
+            ) { self.mentionSelectionInSession() },
             .init(title: "Session History", group: "Agents", shortcut: "⇧⌘Y") {
                 self.sessions.panels.claudeVisible = true
                 self.navigator.close()

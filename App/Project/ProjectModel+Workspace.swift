@@ -150,6 +150,8 @@ extension ProjectModel {
         sessions.isShownAsConversation = { [navigator] tab in
             navigator.isShowingHistory && navigator.openSession?.id == tab.currentSessionID
         }
+        // A diff, a conflict or a review opened from Changes is shown where the editor is.
+        changes.onShow = { [weak self] in self?.revealEditor() }
     }
 }
 

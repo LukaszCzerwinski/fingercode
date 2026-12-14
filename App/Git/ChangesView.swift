@@ -55,6 +55,7 @@ struct SidebarView: View {
 struct ChangesView: View {
     @Environment(ProjectModel.self) private var project
     @State private var pendingDiscard: GitStatus.Entry?
+    @FocusState private var isWritingMessage: Bool
 
     var body: some View {
         let changes = project.changes
@@ -118,6 +119,11 @@ struct ChangesView: View {
             TextEditor(text: $changes.message)
                 .font(.fcBody)
                 .scrollContentBackground(.hidden)
+                .focused($isWritingMessage)
+                .onChange(of: isWritingMessage, initial: true) { _, writing in
+                    project.setCommandReturnField(.commitMessage, active: writing)
+                }
+                .onDisappear { project.setCommandReturnField(.commitMessage, active: false) }
                 .frame(height: 64)
                 .padding(4)
                 .background(Palette.canvas, in: .rect(cornerRadius: Radius.control))
@@ -138,8 +144,9 @@ struct ChangesView: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!canCommit)
                     .opacity(canCommit ? 1 : 0.45)
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .help("Commit what is staged (⌘Return)")
+                    // Only from the message: anywhere else in the window ⌘Return belongs to something else.
+                    .keyboardShortcut(isWritingMessage ? CommandReturnField.shortcut : nil)
+                    .help("Commit what is staged (⌘Return while writing the message)")
                 Toggle("Amend", isOn: $changes.amends)
                     .font(.fcCaption)
                     .help("Replace the last commit instead of adding a new one")
@@ -175,8 +182,10 @@ struct ChangesView: View {
             .padding(.horizontal, Space.xs)
             .padding(.top, Space.s)
             .padding(.bottom, 2)
-            ForEach(entries, id: \.path) { entry in
-                ChangeRow(entry: entry, isStaged: isStaged) { pendingDiscard = entry }
+            // Ids unique in the whole lazy stack: a file with part of its change staged is in both sections,
+            // and with the path alone as its id one of its two rows would not be drawn.
+            ForEach(entries.map { (id: "\(isStaged ? "staged" : "not staged") \($0.path)", entry: $0) }, id: \.id) {
+                ChangeRow(entry: $0.entry, isStaged: isStaged) { [entry = $0.entry] in pendingDiscard = entry }
             }
         }
     }

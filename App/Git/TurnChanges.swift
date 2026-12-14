@@ -1,4 +1,5 @@
 import ClaudeBridge
+import Foundation
 import GitKit
 
 extension ChangesModel.Review {
@@ -7,20 +8,38 @@ extension ChangesModel.Review {
     init(step number: Int, of turn: Turn, projectRoot: String) {
         var order: [String] = []
         var files: [String: GitDiff.FileDiff] = [:]
-        let prefix = projectRoot.hasSuffix("/") ? projectRoot : projectRoot + "/"
         for item in turn.items {
             guard case .tool(let call) = item, let edit = call.fileEdit else { continue }
-            let path = edit.path.hasPrefix(prefix) ? String(edit.path.dropFirst(prefix.count)) : edit.path
-            if files[path] == nil {
-                order.append(path)
-                files[path] = GitDiff.FileDiff(
-                    oldPath: edit.isNewFile ? nil : path, newPath: path, status: edit.isNewFile ? .added : .modified)
+            let file = Self.file(edit, projectRoot: projectRoot)
+            if files[file.path] == nil {
+                order.append(file.path)
+                files[file.path] = file
+            } else {
+                files[file.path]?.hunks += file.hunks
             }
-            files[path]?.hunks += edit.hunks.map(Self.hunk)
         }
         self.init(
             title: "Step \(number)", detail: "what this step edited, from the session's record",
-            files: order.compactMap { files[$0] })
+            files: order.compactMap { files[$0] }, root: projectRoot)
+    }
+
+    /// What one tool call changed in its file, as the session's record has it.
+    init(call: ToolCall, projectRoot: String) {
+        let files = call.fileEdit.map { [Self.file($0, projectRoot: projectRoot)] } ?? []
+        let name = files.first.map { ($0.path as NSString).lastPathComponent } ?? call.name
+        self.init(
+            title: "\(call.name) \(name)", detail: "this change alone, from the session's record", files: files,
+            root: projectRoot, callID: call.id)
+    }
+
+    /// An edit as a file's diff. Paths inside the project are written from its root.
+    private static func file(_ edit: FileEdit, projectRoot: String) -> GitDiff.FileDiff {
+        let prefix = projectRoot.hasSuffix("/") ? projectRoot : projectRoot + "/"
+        let path = edit.path.hasPrefix(prefix) ? String(edit.path.dropFirst(prefix.count)) : edit.path
+        var file = GitDiff.FileDiff(
+            oldPath: edit.isNewFile ? nil : path, newPath: path, status: edit.isNewFile ? .added : .modified)
+        file.hunks = edit.hunks.map(Self.hunk)
+        return file
     }
 
     private static func hunk(_ hunk: FileEdit.Hunk) -> GitDiff.Hunk {

@@ -27,10 +27,37 @@ public enum PromptReferences {
     }
 
     /// Where the file a reference names is: `@path` and bare relative paths count from the project root.
+    /// A line suffix (`#L24`, `#L24-26`) names lines of the file and is not part of its path.
     public static func path(of reference: String, projectRoot: String) -> String {
-        if reference.hasPrefix("/") { return reference }
-        let relative = reference.hasPrefix("@") ? String(reference.dropFirst()) : reference
+        let file = withoutLines(reference)
+        if file.hasPrefix("/") { return file }
+        let relative = file.hasPrefix("@") ? String(file.dropFirst()) : file
         return (projectRoot as NSString).appendingPathComponent(relative)
+    }
+
+    /// `#L24-26` for lines 24 to 26, `#L24` for line 24 alone: how a prompt names lines of a file, after it.
+    public static func lineSuffix(_ lines: ClosedRange<Int>) -> String {
+        lines.count == 1 ? "#L\(lines.lowerBound)" : "#L\(lines.lowerBound)-\(lines.upperBound)"
+    }
+
+    /// The lines a reference names with its suffix, counted from 1; nil when it names the whole file.
+    public static func lines(of reference: String) -> ClosedRange<Int>? {
+        splitLines(reference)?.lines
+    }
+
+    /// The reference without its line suffix.
+    static func withoutLines(_ reference: String) -> String {
+        splitLines(reference)?.file ?? reference
+    }
+
+    /// The file part and the lines of a reference that ends in a line suffix; nil for one that does not.
+    private static func splitLines(_ reference: String) -> (file: String, lines: ClosedRange<Int>)? {
+        guard let match = reference.firstMatch(of: #/#L(\d{1,9})(?:-(\d{1,9}))?$/#),
+            match.range.lowerBound > reference.startIndex, let first = Int(match.output.1)
+        else { return nil }
+        let last = match.output.2.flatMap { Int($0) } ?? first
+        guard first > 0, last >= first else { return nil }
+        return (String(reference[..<match.range.lowerBound]), first...last)
     }
 
     /// Splits a prompt into text and the files it names. A word is a file when it is one of `known`
@@ -77,7 +104,7 @@ public enum PromptReferences {
             return kind(path(of: word, projectRoot: projectRoot)) == nil ? nil : (word, end)
         }
         // A bare path in prose is only taken for a file, never for a folder such as /tmp.
-        if word.hasPrefix("/"), kind(word) == .file { return (word, end) }
+        if word.hasPrefix("/"), kind(path(of: word, projectRoot: projectRoot)) == .file { return (word, end) }
         return nil
     }
 

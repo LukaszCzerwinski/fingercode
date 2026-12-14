@@ -185,6 +185,37 @@ import Testing
         #expect(composer.draft == "aX\nYb")
     }
 
+    @Test func linesOfAFileAreNamedTheWayClaudeCodeWritesThem() {
+        let root = "/work/demo"
+        #expect(
+            ComposerState.reference(to: "/work/demo/src/cart.ts", projectRoot: root, lines: 24...26)
+                == "@src/cart.ts#L24-26")
+        #expect(
+            ComposerState.reference(to: "/work/demo/src/cart.ts", projectRoot: root, lines: 7...7) == "@src/cart.ts#L7")
+        #expect(ComposerState.reference(to: "/work/demo/src/cart.ts", projectRoot: root, lines: nil) == "@src/cart.ts")
+        // A plain path keeps the lines too; line 0 does not exist.
+        #expect(ComposerState.reference(to: "/tmp/a b.ts", projectRoot: root, lines: 3...4) == "/tmp/a b.ts#L3-4")
+        #expect(ComposerState.reference(to: "/work/demo/a.ts", projectRoot: root, lines: 0...2) == "@a.ts")
+    }
+
+    @Test func aMentionGoesWhereTheCaretIsAndTheNextOneAfterIt() {
+        let composer = ComposerState()
+        composer.draft = "use a Map here"
+        composer.caret = 0..<0
+        composer.mention("@src/cart.ts#L24-26")
+        #expect(composer.draft == "@src/cart.ts#L24-26 use a Map here")
+        #expect(composer.knownReferences.contains("@src/cart.ts#L24-26"))
+        composer.mention("@src/tax.ts#L39")
+        #expect(composer.draft == "@src/cart.ts#L24-26 @src/tax.ts#L39 use a Map here")
+        // Into an empty prompt, ready for the rest of it.
+        let empty = ComposerState()
+        empty.mention("@a.ts")
+        #expect(empty.draft == "@a.ts ")
+        #expect(empty.mentionQuery == nil)
+        empty.mention("")
+        #expect(empty.draft == "@a.ts ")
+    }
+
     @Test func nothingIsBeingTypedAfterAMarker() {
         let composer = ComposerState()
         composer.fieldChanged(to: "see @src/a.ts", endsWithReference: true)

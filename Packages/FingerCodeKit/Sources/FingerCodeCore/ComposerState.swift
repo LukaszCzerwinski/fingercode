@@ -120,6 +120,23 @@ public final class ComposerState {
         return isInside && !relative.contains(where: \.isWhitespace) ? "@" + relative : relative
     }
 
+    /// How some lines of a file are written into a prompt: the file as `reference(to:projectRoot:)` writes
+    /// it, then `#L24-26` (or `#L24` for one line), the way Claude Code writes what an editor mentions and
+    /// reads it back as those lines. `lines` count from 1; nil names the whole file.
+    public nonisolated static func reference(to path: String, projectRoot: String, lines: ClosedRange<Int>?) -> String {
+        let file = reference(to: path, projectRoot: projectRoot)
+        guard let lines, lines.lowerBound > 0 else { return file }
+        return file + PromptReferences.lineSuffix(lines)
+    }
+
+    /// Puts a file, or some of its lines, where the caret is, as the field shows it: a marker. The caret
+    /// ends up after it, ready for the rest of the prompt.
+    public func mention(_ reference: String) {
+        guard !reference.isEmpty else { return }
+        let end = add([.reference(reference)])
+        caret = end..<end
+    }
+
     /// Replaces the mention being typed with the chosen file.
     public func completeMention(with reference: String) {
         guard let query = mentionQuery else { return }

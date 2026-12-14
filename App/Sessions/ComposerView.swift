@@ -32,6 +32,10 @@ struct ComposerView: View {
     /// One line of prompt with the field's own margins.
     static let lineRoom = PromptStyle.lineHeight + 10
 
+    /// The folder the session's `@path` mentions count from: the folder of the workspace it was started
+    /// in, else the project. A session in a work tree reads the same relative path in its own copy.
+    private var sessionFolder: URL { tab.workspaceFolder ?? project.root }
+
     /// How tall the field grows by itself before it scrolls: about a third of the session's column.
     private var growLimit: CGFloat { max(110, min(230, room * 0.34)) }
     /// The room a long prompt gets when asked for.
@@ -68,6 +72,12 @@ struct ComposerView: View {
             .onChange(of: composer.draft.isEmpty) { _, isEmpty in
                 if isEmpty, isExpanded { withAnimation(.snappy(duration: 0.22)) { isExpanded = false } }
             }
+            // A written prompt keeps ⌘Return for sending; an empty one leaves it to a change waiting
+            // for Accept.
+            .onChange(of: isFocused && composer.canSend, initial: true) { _, keeps in
+                project.setCommandReturnField(.prompt, active: keeps)
+            }
+            .onDisappear { project.setCommandReturnField(.prompt, active: false) }
             // What the next step runs with, right under where it is typed.
             ViewThatFits(in: .horizontal) {
                 SessionSetupBar(tab: tab)
@@ -132,9 +142,9 @@ struct ComposerView: View {
     private func field(_ composer: ComposerState) -> some View {
         PromptField(
             composer: composer, draft: composer.draft, focusRequests: composer.focusRequests,
-            projectRoot: project.root.path, label: "Prompt for \(tab.title)", onKey: handle,
+            projectRoot: sessionFolder.path, label: "Prompt for \(tab.title)", onKey: handle,
             onFocus: { isFocused = $0 }, onHeight: { promptHeight = $0 },
-            onOpen: { project.open(URL(fileURLWithPath: $0)) }
+            onOpen: { project.open(URL(fileURLWithPath: $0), line: $1) }
         )
         .frame(height: fieldHeight)
         .overlay(alignment: .topLeading) {
@@ -227,9 +237,9 @@ struct ComposerView: View {
         switch suggestion.kind {
         case .file(let path):
             let full = project.root.appendingPathComponent(path).path
-            tab.composer.completeMention(with: ComposerState.reference(to: full, projectRoot: project.root.path))
+            tab.composer.completeMention(with: ComposerState.reference(to: full, projectRoot: sessionFolder.path))
         case .linkedFile(let path):
-            tab.composer.completeMention(with: ComposerState.reference(to: path, projectRoot: project.root.path))
+            tab.composer.completeMention(with: ComposerState.reference(to: path, projectRoot: sessionFolder.path))
         case .command(let name):
             tab.composer.completeCommand(with: name)
         case .template(let text):

@@ -18,6 +18,11 @@ struct GitDiffPanel: View {
     }
     @AppStorage(DiffLayout.storageKey) private var layout = DiffLayout.unified
     @State private var viewportWidth: CGFloat = 800
+    /// How far the lines are scrolled sideways. A hunk's header, with its buttons, stays in view however
+    /// long its lines are.
+    @State private var scrolledX: CGFloat = 0
+    /// What the longest line needs, worked out once for each diff rather than each time it scrolls.
+    @State private var linesWidth: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,7 +43,14 @@ struct GitDiffPanel: View {
                             }
                         }
                         .padding(.vertical, Space.s)
-                        .frame(minWidth: geometry.size.width, minHeight: geometry.size.height, alignment: .topLeading)
+                        .frame(
+                            minWidth: max(geometry.size.width, linesWidth),
+                            minHeight: geometry.size.height, alignment: .topLeading)
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.x
+                    } action: { _, offset in
+                        scrolledX = max(0, offset)
                     }
                     .onChange(of: geometry.size.width, initial: true) { _, width in viewportWidth = width }
                 }
@@ -51,6 +63,8 @@ struct GitDiffPanel: View {
         .accessibilityLabel("Diff of \(shown.path)")
         // A new diff has other lines: what was picked no longer points at anything.
         .onChange(of: shown.file) { picked = [:] }
+        .onChange(of: shown.file, initial: true) { measureLines() }
+        .onChange(of: layout) { measureLines() }
         .confirmationDialog(
             pendingDiscard?.lines == nil ? "Discard this hunk?" : "Discard the picked lines?",
             isPresented: .init(get: { pendingDiscard != nil }, set: { if !$0 { pendingDiscard = nil } }),
@@ -94,7 +108,9 @@ struct GitDiffPanel: View {
         let what = lines.map { $0.count == 1 ? "1 Line" : "\($0.count) Lines" } ?? "Hunk"
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Space.s) {
+                // In a narrow panel the header gives way, not the buttons.
                 Text(hunk.header).font(.code(size: 11)).foregroundStyle(Palette.inkTertiary).lineLimit(1)
+                    .layoutPriority(-1)
                 Spacer(minLength: Space.l)
                 if !shown.isUntracked {
                     if lines != nil { Button("Clear") { picked[index] = nil } }
@@ -114,7 +130,11 @@ struct GitDiffPanel: View {
             .controlSize(.small)
             .padding(.horizontal, Space.m)
             .padding(.vertical, 4)
+            // As wide as what is in view and moved along with it: long lines widen the hunk, and its
+            // buttons would otherwise sit at their far end, out of sight.
+            .frame(width: viewportWidth, alignment: .leading)
             .background(Palette.surface)
+            .offset(x: scrolledX)
             if layout == .split {
                 SideBySideRows(lines: Self.diffLines(hunk), viewportWidth: viewportWidth)
             } else {
@@ -128,10 +148,31 @@ struct GitDiffPanel: View {
         }
     }
 
+    private func measureLines() {
+        linesWidth = shown.file.map { Self.linesWidth(of: $0.hunks, layout: layout) } ?? 0
+    }
+
     private func toggle(_ line: Int, in hunk: Int) {
         var lines = picked[hunk] ?? IndexSet()
         if lines.contains(line) { lines.remove(line) } else { lines.insert(line) }
         picked[hunk] = lines.isEmpty ? nil : lines
+    }
+
+    /// How wide the lines must be for the longest of them to be read to its end. A lazy stack takes its
+    /// width from the rows it lays out first, so a longer line further down would otherwise reach past
+    /// where the lines can be scrolled to.
+    static func linesWidth(of hunks: [GitDiff.Hunk], layout: DiffLayout = .unified) -> CGFloat {
+        let longest = hunks.lazy.flatMap(\.lines).map { columns(of: $0.text) }.max() ?? 0
+        // In the code font, as `SideBySideRows` measures it: line numbers, the mark, the text, room after.
+        let text = CGFloat(longest) * 7.3
+        return layout == .split ? 2 * (text + 76) : 44 + 44 + 24 + text + Space.l
+    }
+
+    /// Characters as the code font sets them: a tab up to eight, a wide character two.
+    private static func columns(of text: String) -> Int {
+        text.unicodeScalars.reduce(0) { count, scalar in
+            count + (scalar == "\t" ? 8 : (scalar.value >= 0x1100 ? 2 : 1))
+        }
     }
 
     /// The hunk's lines for the two-column layout. The "no newline at end of file" note has no column.
@@ -286,7 +327,11 @@ struct GitReviewPanel: View {
                                 }
                             }
                         }
-                        .frame(minWidth: geometry.size.width, minHeight: geometry.size.height, alignment: .topLeading)
+                        .frame(
+                            minWidth: max(
+                                geometry.size.width,
+                                GitDiffPanel.linesWidth(of: review.files.flatMap(\.hunks))),
+                            minHeight: geometry.size.height, alignment: .topLeading)
                     }
                 }
             }
@@ -335,8 +380,11 @@ struct GitReviewPanel: View {
             Button("Open File") {
                 project.changes.closeDiff()
                 let path = file.path
+                let root = review.root.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? project.changesRoot
+                // At the first change, with the lines around it in view.
                 project.open(
-                    path.hasPrefix("/") ? URL(fileURLWithPath: path) : project.changesRoot.appendingPathComponent(path))
+                    path.hasPrefix("/") ? URL(fileURLWithPath: path) : root.appendingPathComponent(path),
+                    line: file.hunks.first?.newStart)
             }
             .buttonStyle(QuietButtonStyle())
             .controlSize(.small)

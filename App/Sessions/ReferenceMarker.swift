@@ -13,12 +13,15 @@ final class ReferenceAttachment: NSTextAttachment {
     /// Where the file is.
     let path: String
 
+    /// The lines of the file the reference names (`#L24-26`), counted from 1; nil for the whole file.
+    var lines: ClosedRange<Int>? { PromptReferences.lines(of: reference) }
+
     @MainActor
     init(reference: String, path: String) {
         self.reference = reference
         self.path = path
         super.init(data: nil, ofType: nil)
-        attachmentCell = ReferenceCell(path: path)
+        attachmentCell = ReferenceCell(path: path, lines: PromptReferences.lines(of: reference))
     }
 
     @available(*, unavailable)
@@ -45,7 +48,8 @@ enum PromptStyle {
         let marker = NSMutableAttributedString(
             attachment: ReferenceAttachment(reference: reference, path: path))
         var attributes = attributes
-        attributes[.toolTip] = path.abbreviatingHome
+        let lines = PromptReferences.lines(of: reference).map { ReferenceCell.linesLabel($0, long: true) }
+        attributes[.toolTip] = path.abbreviatingHome + (lines.map { ", " + $0 } ?? "")
         marker.addAttributes(attributes, range: NSRange(location: 0, length: marker.length))
         return marker
     }
@@ -83,9 +87,32 @@ final class ReferenceCell: NSTextAttachmentCell {
     private let kind: Kind
     private let name: NSAttributedString
     private let nameWidth: CGFloat
+    /// `:24–26` after the name when the reference names lines; it is never cut, the name is.
+    private let linesText: NSAttributedString?
+    private let linesWidth: CGFloat
 
-    init(path: String) {
+    /// How a marker writes the lines it names: `24–26`, or `line 24` / `lines 24–26` in a sentence.
+    nonisolated static func linesLabel(_ lines: ClosedRange<Int>, long: Bool = false) -> String {
+        let span = lines.count == 1 ? "\(lines.lowerBound)" : "\(lines.lowerBound)–\(lines.upperBound)"
+        guard long else { return span }
+        return (lines.count == 1 ? "line " : "lines ") + span
+    }
+
+    init(path: String, lines: ClosedRange<Int>? = nil) {
         self.path = path
+        if let lines {
+            let text = NSAttributedString(
+                string: ":" + Self.linesLabel(lines),
+                attributes: [
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .medium),
+                    .foregroundColor: NSColor(Palette.inkSecondary),
+                ])
+            linesText = text
+            linesWidth = ceil(text.size().width)
+        } else {
+            linesText = nil
+            linesWidth = 0
+        }
         let url = URL(fileURLWithPath: path)
         var isDirectory: ObjCBool = false
         let isThere = FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
@@ -113,7 +140,7 @@ final class ReferenceCell: NSTextAttachmentCell {
 
     override func cellSize() -> NSSize {
         // A point of air on each side, so two markers in a row do not touch.
-        NSSize(width: 1 + 5 + Self.iconSide + 4 + nameWidth + 7 + 1, height: Self.height)
+        NSSize(width: 1 + 5 + Self.iconSide + 4 + nameWidth + linesWidth + 7 + 1, height: Self.height)
     }
 
     override func cellBaselineOffset() -> NSPoint { NSPoint(x: 0, y: -4) }
@@ -152,6 +179,12 @@ final class ReferenceCell: NSTextAttachmentCell {
         name.draw(
             with: NSRect(x: icon.maxX + 4, y: box.midY - textHeight / 2, width: nameWidth, height: textHeight),
             options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        if let linesText {
+            let height = ceil(linesText.size().height)
+            linesText.draw(
+                with: NSRect(x: icon.maxX + 4 + nameWidth, y: box.midY - height / 2, width: linesWidth, height: height),
+                options: [.usesLineFragmentOrigin])
+        }
     }
 
     private func drawSymbol(in rect: NSRect) {

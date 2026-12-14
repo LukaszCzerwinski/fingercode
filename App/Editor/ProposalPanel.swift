@@ -73,7 +73,8 @@ struct ProposalPanel: View {
             Button("Reject") { tab.ide?.decide(proposal, accept: false) }
                 .keyboardShortcut(.cancelAction)
             Button("Accept") { tab.ide?.decide(proposal, accept: true) }
-                .keyboardShortcut(.return, modifiers: .command)
+                // A written prompt or the commit message keeps ⌘Return for itself.
+                .keyboardShortcut(project.commandReturnField == nil ? CommandReturnField.shortcut : nil)
                 .buttonStyle(.borderedProminent)
         }
         .padding(.horizontal, Space.m)

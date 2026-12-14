@@ -50,6 +50,9 @@ short prompts in a scratch project.
    the branch; with the real CLI the new folder asks for trust in its terminal first.
 5. When the child is idle, press **Hand back** on its row. The parent's prompt line holds the child's
    final reply, changed files and branch.
+   2026-12-14, fake CLI: steps 4 and 5 pass (⌘Return in the task starts it; the uncommitted file of the
+   work tree is listed). `#` in the parent's prompt line then offers the latest replies of the other
+   sessions and inserts the one chosen with its link: pass.
 6. Click the branch in the status bar. The work tree is listed with its state. Commit something in it, then
    **Merge into <base>**; then **Remove…** and confirm. The folder is gone, the branch stays.
 7. In the editor, ⌥⇧↓ duplicates the current line (⇧⌘D no longer does).
@@ -81,8 +84,22 @@ Run with the real CLI on 2026-12-09 (Claude Code 2.1.340, Haiku, one prompt):
 4. Accept. Expected: Claude Code writes the file and the proposal closes. Repeat and Reject: the file is
    unchanged and Claude Code reports the edit as rejected.
 5. Repeat and answer in the terminal instead. Expected: the proposal closes by itself.
-6. Claude › Mention Selection in Session (⌥⌘K). Expected: `@path#Lx-y` appears in the session's prompt
-   and the terminal has focus.
+6. With the session shown as its terminal, Claude › Mention Selection in Session (⌥⌘K). Expected:
+   `@path#Lx-y` appears in the session's prompt and the terminal has focus.
+6a. Show the session as steps, select lines 24–26 of a file, press ⌥⌘K. Expected: a marker
+   `<file>:24–26` at the caret of the prompt line, which has the keyboard; ⌥⌘K on another file adds a
+   second marker after the first. Send: the terminal receives `@path#L24-26` and the rest. The same from
+   the command palette (Mention Selection in Session). With nothing selected the marker names the whole
+   file. Double-click the marker: the file opens at line 24.
+   2026-12-14, fake CLI: pass for the markers, the keyboard, the palette and what was sent
+   (`@src/cart.ts#L24-26 @src/tax.ts#L4-6 use a Map here`). Not run: nothing selected, the double-click.
+6b. Step 6 in a session started with the editor connection turned off (step 8). Expected: the menu item is
+   enabled, and `@path#Lx-y` is typed into Claude Code's prompt all the same. 2026-12-14, fake CLI: pass.
+6c. ⌘Return while a change waits (2026-12-14, fake CLI: pass for each). Expected: with the keyboard in an
+   empty prompt line or in the file tree, ⌘Return accepts the change. With something written in the prompt
+   line, ⌘Return sends that and the change keeps waiting. In the commit message, with something staged,
+   ⌘Return commits and the change keeps waiting. Reject by its button leaves the file as it was. Esc in
+   the prompt line is the prompt line's own and does not reject.
 7. Close the session's tab or quit. Expected: its `<port>.lock` is gone from `<Claude config dir>/ide`.
 8. Settings › Claude Code › turn off "Connect new sessions to the editor". Expected: a new session has no
    link glyph, no lock file is written and edits are confirmed in the terminal only.
@@ -149,6 +166,32 @@ Run with the real CLI on 2026-12-09 (Claude Code 2.1.340, Haiku, one prompt):
 1. Change three lines of a tracked file, open its diff from Changes (unified layout).
 2. Click one added line. Expected: a dot marks it and the buttons read "Stage 1 Line", "Discard 1 Line…".
 3. Stage 1 Line. Expected: the staged diff holds that line only; the other two stay unstaged.
+4. A hunk with a line much longer than the panel is wide. Expected: Stage Hunk and Discard Hunk… stay at
+   the right edge of the panel while the lines scroll sideways, and the lines scroll to the end of the
+   longest one. 2026-12-14, fake CLI: pass.
+5. Put the editor away beside the agents, then click a file in Changes. Expected: the editor comes back
+   with the file's diff. 2026-12-14: pass.
+6. Stage one hunk of a file with two. Expected: the file is listed under Staged and under Not staged, each
+   row opening its own part. ⌘Return in the commit message commits; ⌘Return in a written prompt line
+   sends the prompt and commits nothing. 2026-12-14: pass.
+
+## An edit in the editor area (2026-12-14, fake CLI: pass, except the edit without lines, not run)
+1. In a session's steps, click an Edit row (`Edit <path> +n −m`). Expected: the editor area shows that change
+   alone, headed "Edit <file name>", with the lines numbered as in the file; the row is marked while it is
+   shown. Click another Edit row: its change replaces the first.
+2. Click the row's chevron instead. Expected: the details open in place, as before; the editor area does not
+   change. An edit whose lines are not on record opens in place on a click anywhere on its row.
+3. Open File in the editor area. Expected: the file opens at the change. With the editor put away beside the
+   agents, step 1 brings it back.
+
+## Limits and focus reports (2026-12-14, fake CLI)
+1. Open the usage item in the status bar once a session has reported its limits. Expected: each window
+   reads like "Resets in 3d 23h, at Fri 15:30"; a reset four days off never reads "3d". VoiceOver reads
+   the item's figures, not only "Claude usage". Pass.
+2. Start a session of a program that does not ask for focus reports (the fake CLI) and send a prompt from
+   the prompt line before it reports. Expected: the prompt arrives without `ESC[I` or `ESC[O` in front of
+   it. Pass. With the real CLI, which asks for them: a trust dialog in a new folder still shows which
+   option is selected when answered from the card (not run).
 
 ## Background sessions
 1. In a terminal: `claude --bg "…"` in the project folder. Open History in FingerCode.

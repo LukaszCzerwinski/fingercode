@@ -195,14 +195,22 @@ public final class TerminalSession: Identifiable {
     /// Tells the program whether the terminal has the user's attention, in the words the terminal
     /// itself uses when focus moves. Claude Code's dialogs take no keys and hide which option is
     /// selected while they believe the terminal is out of focus, and that is the case whenever the
-    /// answer is given from elsewhere in the window.
+    /// answer is given from elsewhere in the window. Only to a program that asked for these reports
+    /// (DECSET 1004), as a terminal does: any other program reads them as keys typed into its input.
     public func reportFocus(_ focused: Bool) {
+        guard terminalView.terminalInputStateSnapshot()?.focusReportingEnabled == true else { return }
         terminalView.send(txt: focused ? "\u{1B}[I" : "\u{1B}[O")
     }
 
     /// Types text into the program, as if pasted.
     public func send(_ text: String) {
         terminalView.send(txt: text)
+    }
+
+    /// Pastes text where the program's cursor is, without pressing Return: bracketed when the program
+    /// asked for that, so it arrives as one piece and is not read as keys.
+    public func paste(_ text: String) {
+        terminalView.pasteText(text)
     }
 
     /// Pastes a prompt into the program and presses Return. The paste is bracketed when the program
