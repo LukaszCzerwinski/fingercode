@@ -20,6 +20,26 @@ public struct UsageWindow: Sendable, Equatable {
         public var id: String { model }
     }
 
+    /// What one session used in the window, its subagents included.
+    public struct SessionUse: Sendable, Equatable {
+        public var usage = TokenUsage.zero
+        /// The part of `usage` its subagents used.
+        public var subagentUsage = TokenUsage.zero
+        /// See `UsageWeight`.
+        public var weight = 0.0
+    }
+
+    /// Use by session id.
+    public var bySession: [String: SessionUse] = [:]
+    /// The weight of everything in the window.
+    public var weight = 0.0
+
+    /// The part of the window's use, 0…1, that one session accounts for: of what was used on this Mac.
+    public func share(ofSession id: String) -> Double? {
+        guard weight > 0, let use = bySession[id] else { return nil }
+        return min(1, use.weight / weight)
+    }
+
     public static let fiveHours: TimeInterval = 5 * 3600
 
     /// The window that is open at `now`, or nil when the last one has closed (the next request opens a
@@ -68,5 +88,13 @@ public struct UsageWindow: Sendable, Equatable {
             byModel.append(ModelUsage(model: model, usage: record.usage))
         }
         byModel.sort { $0.usage.total > $1.usage.total }
+        weight += record.weight
+        if let session = record.sessionID {
+            var use = bySession[session] ?? SessionUse()
+            use.usage += record.usage
+            if record.isSubagent { use.subagentUsage += record.usage }
+            use.weight += record.weight
+            bySession[session] = use
+        }
     }
 }

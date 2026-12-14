@@ -22,6 +22,14 @@ final class SessionTab: Identifiable {
     /// Nil until the tab is started: a session restored from last time waits for the user to resume it.
     private(set) var terminal: TerminalSession?
     let composer = ComposerState()
+    /// Prompts written while the session works, sent one by one as each step ends. See `SessionQueue.swift`.
+    var promptQueue = PromptQueue()
+    /// Counts the ends of steps the session's events reported, for telling an interrupt from them.
+    @ObservationIgnored var reportedStepEnds = 0
+    /// Decides when the conversation is compacted between steps. See `AutoCompact`.
+    @ObservationIgnored var autoCompact = AutoCompact()
+    /// Set while a compaction FingerCode asked for runs: the queue goes on when it is done.
+    var isCompactingForQueue = false
     /// For a terminal tab that runs a script of the project: the script's name.
     var script: String?
     /// For a delegated session: who handed the task over, and the work tree it runs in.
@@ -152,7 +160,9 @@ final class SessionTab: Identifiable {
                 case .working: .working
                 case .blocked, .error: .blocked
                 }
+            let wasBusy = self?.isBusy ?? false
             self?.update("terminal status \(state.rawValue)") { $0.terminalReported(report) }
+            if report == .idle, wasBusy { self?.noteTerminalCameToRest() }
         }
     }
 
@@ -172,6 +182,7 @@ final class SessionTab: Identifiable {
         if event.isMainConversation, ["Stop", "SessionStart", "PostCompact"].contains(event.name) {
             readContextFromTranscript()
         }
+        if event.isMainConversation { noteStepEnd(of: event) }
     }
 
     /// The next prompt Claude Code suggests, as its input line shows it; nil when it shows none.

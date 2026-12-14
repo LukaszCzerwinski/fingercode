@@ -17,11 +17,12 @@ final class ReferenceAttachment: NSTextAttachment {
     var lines: ClosedRange<Int>? { PromptReferences.lines(of: reference) }
 
     @MainActor
-    init(reference: String, path: String) {
+    init(reference: String, path: String, projectTint: NSColor? = nil) {
         self.reference = reference
         self.path = path
         super.init(data: nil, ofType: nil)
-        attachmentCell = ReferenceCell(path: path, lines: PromptReferences.lines(of: reference))
+        attachmentCell = ReferenceCell(
+            path: path, lines: PromptReferences.lines(of: reference), projectTint: projectTint)
     }
 
     @available(*, unavailable)
@@ -44,12 +45,14 @@ enum PromptStyle {
         ]
     }
 
-    static func marker(reference: String, path: String) -> NSAttributedString {
+    /// `projectTint`: the colour of the project, when the path is a project of the workspace.
+    static func marker(reference: String, path: String, projectTint: NSColor? = nil) -> NSAttributedString {
         let marker = NSMutableAttributedString(
-            attachment: ReferenceAttachment(reference: reference, path: path))
+            attachment: ReferenceAttachment(reference: reference, path: path, projectTint: projectTint))
         var attributes = attributes
         let lines = PromptReferences.lines(of: reference).map { ReferenceCell.linesLabel($0, long: true) }
-        attributes[.toolTip] = path.abbreviatingHome + (lines.map { ", " + $0 } ?? "")
+        attributes[.toolTip] =
+            (projectTint == nil ? "" : "Project ") + path.abbreviatingHome + (lines.map { ", " + $0 } ?? "")
         marker.addAttributes(attributes, range: NSRange(location: 0, length: marker.length))
         return marker
     }
@@ -76,8 +79,11 @@ extension NSAttributedString {
 /// the file's name.
 final class ReferenceCell: NSTextAttachmentCell {
     private enum Kind {
-        case file, folder, image
+        case file, folder, image, project
     }
+
+    /// For a project of the workspace: its colour, drawn as the mark the project has everywhere else.
+    private let projectTint: NSColor?
 
     private nonisolated static let height: CGFloat = 17
     private nonisolated static let widestName: CGFloat = 220
@@ -98,8 +104,9 @@ final class ReferenceCell: NSTextAttachmentCell {
         return (lines.count == 1 ? "line " : "lines ") + span
     }
 
-    init(path: String, lines: ClosedRange<Int>? = nil) {
+    init(path: String, lines: ClosedRange<Int>? = nil, projectTint: NSColor? = nil) {
         self.path = path
+        self.projectTint = projectTint
         if let lines {
             let text = NSAttributedString(
                 string: ":" + Self.linesLabel(lines),
@@ -116,7 +123,9 @@ final class ReferenceCell: NSTextAttachmentCell {
         let url = URL(fileURLWithPath: path)
         var isDirectory: ObjCBool = false
         let isThere = FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
-        if path.hasSuffix("/") || (isThere && isDirectory.boolValue) {
+        if projectTint != nil {
+            kind = .project
+        } else if path.hasSuffix("/") || (isThere && isDirectory.boolValue) {
             kind = .folder
         } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) ?? false {
             kind = .image
@@ -170,7 +179,11 @@ final class ReferenceCell: NSTextAttachmentCell {
 
         let icon = NSRect(
             x: box.minX + 5, y: box.midY - Self.iconSide / 2, width: Self.iconSide, height: Self.iconSide)
-        if kind == .image, let picture = ReferenceThumbnails.shared.image(for: path) {
+        if let projectTint {
+            // The same small square the project has in the explorer and the list of sessions.
+            projectTint.setFill()
+            NSBezierPath(roundedRect: icon.insetBy(dx: 2, dy: 2), xRadius: 2.5, yRadius: 2.5).fill()
+        } else if kind == .image, let picture = ReferenceThumbnails.shared.image(for: path) {
             drawPicture(picture, in: icon)
         } else {
             drawSymbol(in: icon)
@@ -191,7 +204,7 @@ final class ReferenceCell: NSTextAttachmentCell {
         let symbol: String =
             switch kind {
             case .file: "doc"
-            case .folder: "folder"
+            case .folder, .project: "folder"
             case .image: "photo"
             }
         let look = NSImage.SymbolConfiguration(pointSize: 10.5, weight: .medium)

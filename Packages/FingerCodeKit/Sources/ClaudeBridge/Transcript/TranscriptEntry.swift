@@ -7,6 +7,8 @@ enum TranscriptLine: Sendable {
     case aiTitle(String)
     /// `last-prompt.leafUuid`: the current end of the conversation chain.
     case leaf(String)
+    /// A change to the prompts waiting in Claude Code's own queue.
+    case queue(QueueOperation)
     /// Known and of no interest to a conversation view.
     case skipped
     /// A type this reader does not know.
@@ -76,7 +78,7 @@ enum TranscriptLineDecoder {
     /// dropped without being decoded.
     static let plumbingTypes: Set<String> = [
         "api-request", "api-request-blob", "api-request-shape", "api-request-route", "file-history-snapshot",
-        "file-history-delta", "mode", "permission-mode", "queue-operation", "cost-state", "session-owner",
+        "file-history-delta", "mode", "permission-mode", "cost-state", "session-owner",
         "data-flow-records", "atis-latch", "frame-link", "artifact-comment-monitor", "artifact-autoreact-ledger",
         "tools-used", "pr-link", "derived-from", "fork-context-ref", "agent-name",
         // Described for older CLI versions; accepted, not used.
@@ -115,6 +117,8 @@ enum TranscriptLineDecoder {
             return title(object["aiTitle"]).map(TranscriptLine.aiTitle) ?? .skipped
         case "last-prompt":
             return (object["leafUuid"] as? String).map(TranscriptLine.leaf) ?? .skipped
+        case "queue-operation":
+            return QueueOperation(object).map(TranscriptLine.queue) ?? .skipped
         case _ where conversationTypes.contains(type):
             return entry(object, type: type).map(TranscriptLine.entry) ?? .unrecognised
         default:
@@ -182,5 +186,31 @@ enum TranscriptLineDecoder {
         } else if !hiddenAttachmentKinds.contains(kind) {
             entry.unrecognisedCount += 1
         }
+    }
+}
+
+/// One `queue-operation` line: Claude Code keeps what is typed while it works in a queue of its own,
+/// and records every change to it.
+struct QueueOperation: Sendable {
+    enum Kind: String, Sendable {
+        /// A prompt was typed while Claude worked.
+        case enqueue
+        /// The oldest one was delivered.
+        case dequeue
+        /// One was taken out, delivered in the middle of a turn or deleted.
+        case remove
+        /// All were taken back into the input line to be edited.
+        case popAll
+    }
+
+    var kind: Kind
+    var content: String?
+    var timestamp: String?
+
+    init?(_ object: [String: Any]) {
+        guard let kind = (object["operation"] as? String).flatMap(Kind.init) else { return nil }
+        self.kind = kind
+        content = object["content"] as? String
+        timestamp = object["timestamp"] as? String
     }
 }

@@ -11,6 +11,8 @@ struct PromptField: NSViewRepresentable {
     let draft: String
     let focusRequests: Int
     let projectRoot: String
+    /// The folders that are projects of the workspace, with each one's colour.
+    var projects: [String: NSColor] = [:]
     let label: String
     /// Returns whether the key was used.
     let onKey: (PromptKey) -> Bool
@@ -69,6 +71,7 @@ struct PromptField: NSViewRepresentable {
         coordinator.onHeight = onHeight
         textView.composer = composer
         textView.projectRoot = projectRoot
+        textView.projects = projects
         textView.onKey = onKey
         textView.onFocus = onFocus
         textView.onOpen = onOpen

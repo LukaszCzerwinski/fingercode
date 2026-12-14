@@ -24,6 +24,13 @@ struct SessionCommands: Commands {
             Button("Write a Prompt") { project?.focusComposer() }
                 .keyboardShortcut(Shortcuts.shortcut("writePrompt", shortcuts))
                 .disabled(project?.sessions.activeClaude?.isRunning != true)
+            Button("End Session") {
+                if let tab = project?.sessions.activeClaude { project?.sessions.end(tab) }
+            }
+            .keyboardShortcut(Shortcuts.shortcut("endSession", shortcuts))
+            .disabled(project?.sessions.activeClaude == nil)
+            Button("End All Finished Sessions…") { project?.sessions.endFinished() }
+                .disabled(project?.sessions.finishedTabs.isEmpty != false)
             Button("Mention Selection in Session") { project?.mentionSelectionInSession() }
                 .keyboardShortcut(Shortcuts.shortcut("mentionSelection", shortcuts))
                 .disabled(project?.canMentionSelection != true)

@@ -51,6 +51,20 @@ struct AgentModeSwitch: View {
     }
 }
 
+/// A running session's context reading; a click shows what fills it.
+struct SessionContextButton: View {
+    @Environment(ProjectModel.self) private var project
+    let tab: SessionTab
+    let usage: ContextUsage
+
+    var body: some View {
+        ContextMeterButton(
+            usage: usage, transcript: tab.transcriptFile(in: project.navigator.store, project: project.root),
+            sessionID: tab.currentSessionID, title: tab.title, report: tab.statusReport,
+            showServers: { project.mcp.isShowing = true })
+    }
+}
+
 /// The strip above a session's terminal: the mode switch and the context reading.
 struct AgentTerminalBar: View {
     let tab: SessionTab
@@ -76,7 +90,7 @@ struct AgentTerminalBar: View {
             AgentModeSwitch(tab: tab, isShowingSteps: false)
             Spacer(minLength: Space.s)
             SessionSetupBar(tab: tab, isCompact: compact)
-            if meter, let usage = tab.contextUsage { ContextMeter(usage: usage).fixedSize() }
+            if meter, let usage = tab.contextUsage { SessionContextButton(tab: tab, usage: usage).fixedSize() }
         }
     }
 }

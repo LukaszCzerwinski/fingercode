@@ -12,6 +12,10 @@ public struct Conversation: Sendable, Equatable {
     public var turns: [Turn]
     /// Entries of a type or shape this version of the reader does not know.
     public var unrecognisedEntryCount: Int
+    /// Prompts typed while Claude worked that wait in Claude Code's own queue, oldest first. Only a
+    /// running session has any: the queue is the process's, and what a process that died left in the
+    /// record is not waiting for anything.
+    public var queuedPrompts: [QueuedPrompt] = []
 
     /// How full the context window is now: the last response's reading against the model's window.
     public var contextUsage: ContextUsage? {
@@ -261,5 +265,22 @@ public struct SessionSummary: Identifiable, Sendable, Equatable {
         self.promptCount = promptCount
         self.gitBranch = gitBranch
         self.cliVersion = cliVersion
+    }
+}
+
+/// A prompt waiting in Claude Code's own queue: typed while it worked, delivered when the running tool
+/// calls finish.
+public struct QueuedPrompt: Identifiable, Sendable, Equatable {
+    public var id: String
+    public var text: String
+    public var queuedAt: Date?
+    /// Queued by Claude Code itself, not typed.
+    public var isAutomatic: Bool
+
+    public init(id: String, text: String, queuedAt: Date? = nil, isAutomatic: Bool = false) {
+        self.id = id
+        self.text = text
+        self.queuedAt = queuedAt
+        self.isAutomatic = isAutomatic
     }
 }

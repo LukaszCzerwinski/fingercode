@@ -68,6 +68,16 @@ The screenshots show a demo workspace of three project folders, driven by a stan
 - Delegate a task to a new session, optionally in its own git work tree and branch, and hand the result back.
   Fork a session to try another direction.
 - Context use per session and your 5-hour and 7-day limits, as Claude Code itself reports them.
+- What fills a session's context, source by source: Claude Code itself, each MCP server, each plugin,
+  skills, memory files and the conversation, with what each session and its subagents weigh in the
+  current 5-hour window. Read from the session's record on your Mac; the parts are estimates.
+- A session's subagents in a list of their own: which run, what each is doing, what each used; a click
+  opens an agent's conversation.
+- A prompt sent while a session works waits in a queue, to be changed, moved or dropped, and is sent
+  when the step ends. ⌃S sends it at once, as in Claude Code.
+- A slider sets how full a context may get before the conversation is compacted between steps.
+- Drag a project's heading into a prompt to name the whole project there.
+- A session that has finished ends with one click (⌥⌘E); its conversation stays in the history.
 - Keeps up with Claude Code: its models, effort levels, permission modes and commands are read from the
   version you have installed, so a new one is offered the day Claude Code updates itself. An update is
   pointed out with what it brought and Claude Code's own release notes; if you want, Claude Code sums it

@@ -5,12 +5,23 @@ public struct UsageRecord: Sendable, Equatable {
     public var date: Date
     public var model: String?
     public var usage: TokenUsage
+    /// The session the response belongs to: its transcript's name. A subagent's belong to the session
+    /// that started it.
+    public var sessionID: String?
+    public var isSubagent: Bool
 
-    public init(date: Date, model: String? = nil, usage: TokenUsage) {
+    public init(
+        date: Date, model: String? = nil, usage: TokenUsage, sessionID: String? = nil, isSubagent: Bool = false
+    ) {
         self.date = date
         self.model = model
         self.usage = usage
+        self.sessionID = sessionID
+        self.isSubagent = isSubagent
     }
+
+    /// What the response weighs against others; see `UsageWeight`.
+    public var weight: Double { UsageWeight.units(usage, model: model) }
 }
 
 /// Collects the token counts of recent responses from every transcript on this machine: all projects,
@@ -89,6 +100,7 @@ enum UsageScanner {
     /// it has the final output count). Responses without an id are keyed by their entry.
     static func records(in file: URL) -> [String: UsageRecord] {
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return [:] }
+        let owner = owner(of: file)
         var records: [String: UsageRecord] = [:]
         data.withUnsafeBytes { bytes in
             for range in TranscriptLines.ranges(in: bytes).lines {
@@ -102,10 +114,21 @@ enum UsageScanner {
                     let date = TurnAssembler.date(object["timestamp"] as? String)
                 else { continue }
                 let key = message["id"] as? String ?? object["uuid"] as? String ?? "\(range.lowerBound)"
-                records[key] = UsageRecord(date: date, model: model, usage: usage)
+                records[key] = UsageRecord(
+                    date: date, model: model, usage: usage, sessionID: owner.sessionID, isSubagent: owner.isSubagent)
             }
         }
         return records
+    }
+
+    /// Whose responses a transcript holds: `<session>.jsonl` the session's own,
+    /// `<session>/subagents/agent-<id>.jsonl` those of a subagent it started.
+    static func owner(of file: URL) -> (sessionID: String, isSubagent: Bool) {
+        let folder = file.deletingLastPathComponent()
+        if folder.lastPathComponent == "subagents" {
+            return (folder.deletingLastPathComponent().lastPathComponent, true)
+        }
+        return (file.deletingPathExtension().lastPathComponent, false)
     }
 }
 

@@ -290,7 +290,16 @@ struct ConversationHeader: View {
             if let usage = liveTab?.contextUsage ?? project.navigator.conversation?.contextUsage {
                 // In a narrow panel the title matters more; the status bar still has the reading.
                 ViewThatFits(in: .horizontal) {
-                    ContextMeter(usage: usage).fixedSize()
+                    Group {
+                        if let tab = liveTab, !isAgent {
+                            SessionContextButton(tab: tab, usage: usage)
+                        } else {
+                            ContextMeterButton(
+                                usage: usage, transcript: session.file, sessionID: isAgent ? nil : session.id,
+                                title: session.title)
+                        }
+                    }
+                    .fixedSize()
                     EmptyView()
                 }
             }

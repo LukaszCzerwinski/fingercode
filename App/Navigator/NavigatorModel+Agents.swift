@@ -21,6 +21,16 @@ extension NavigatorModel {
         agentParent = parent
     }
 
+    /// Opens the conversation of one of the session's subagents by its id, from the list of agents.
+    func openSubagent(id agentID: String, title: String) {
+        guard let session = agentParent?.session ?? openSession else { return }
+        let file = TranscriptStore.subagentTranscript(ofSession: session.file, agentID: agentID)
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        let parent = (session: session, turn: agentParent?.turn ?? currentTurnID)
+        open(SessionSummary(id: session.id + "/" + agentID, file: file, title: title, modifiedAt: Date()))
+        agentParent = parent
+    }
+
     func closeSubagent() {
         guard let parent = agentParent else { return }
         open(parent.session, at: parent.turn)

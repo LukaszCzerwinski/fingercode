@@ -16,6 +16,7 @@ enum Preferences {
     static let editorLinkKey = "linkSessionsToEditor"
     static let claudeExecutableKey = "claudeExecutablePath"
     static let workspaceContextKey = "shareWorkspaceWithSessions"
+    static let promptQueueKey = "queuePromptsWhileWorking"
 
     static let defaultEditorFontSize = 14.0
     static let defaultTerminalFontSize = 13.0
@@ -29,6 +30,21 @@ enum Preferences {
     /// Whether sessions in a workspace load every folder's CLAUDE.md and are told what the workspace is.
     static var sharesWorkspaceWithSessions: Bool {
         UserDefaults.standard.object(forKey: workspaceContextKey) as? Bool ?? true
+    }
+
+    /// Whether a prompt sent while the session works waits here for the step to end.
+    static var queuesPrompts: Bool {
+        UserDefaults.standard.object(forKey: promptQueueKey) as? Bool ?? true
+    }
+
+    /// The share of a session's context window, in percent, above which FingerCode compacts the
+    /// conversation between steps; 0 leaves compaction to Claude Code.
+    static let autoCompactKey = "autoCompactPercent"
+
+    static var autoCompactThreshold: Double? {
+        let percent = UserDefaults.standard.double(forKey: autoCompactKey)
+        guard percent > 0 else { return nil }
+        return min(max(percent / 100, AutoCompact.range.lowerBound), AutoCompact.range.upperBound)
     }
 
     /// Whether installed language servers are started for open files.

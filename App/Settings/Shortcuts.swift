@@ -41,6 +41,7 @@ enum Shortcuts {
         entry("toggleConversation", "Switch Between Terminal and Conversation", "Claude", "t", shift: true),
         entry("searchSessions", "Search All Sessions", "Claude", "f", shift: true, option: true),
         entry("writePrompt", "Write a Prompt", "Claude", "l"),
+        entry("endSession", "End Session", "Claude", "e", option: true),
         entry("mentionSelection", "Mention Selection in Session", "Claude", "k", option: true),
         entry("sessionHistory", "Session History", "Claude", "y", shift: true),
     ]

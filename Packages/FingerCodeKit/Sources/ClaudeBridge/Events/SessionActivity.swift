@@ -81,6 +81,12 @@ public struct SessionActivity: Sendable, Equatable {
     /// Tool calls that have started and not finished, oldest first.
     private var runningTools: [RunningTool] = []
     private var activeSubagents: Set<String> = []
+    /// The subagents the model started in this conversation, oldest first: running and finished.
+    /// Claude Code's own helper agents (no agent type) are not listed.
+    public internal(set) var subagents: [LiveSubagent] = []
+    /// Calls that start a subagent and have not been matched with one yet.
+    var pendingAgentCalls: [AgentCall] = []
+
     private var isCompacting = false
     private var refusedTool: String?
 
@@ -104,7 +110,7 @@ public struct SessionActivity: Sendable, Equatable {
     }
 
     /// Tools that only start a subagent: while one runs, what the subagent does says more.
-    private static let agentTools: Set<String> = ["Agent", "Task"]
+    static let agentTools: Set<String> = ["Agent", "Task"]
 
     /// Who the pending question belongs to, so another agent's progress does not dismiss it.
     private var waitingAgentID: String?
@@ -129,6 +135,11 @@ public struct SessionActivity: Sendable, Equatable {
         if status == .ended { return }
 
         if event.isMainConversation {
+            // Another conversation (`/clear`, `/resume`): the agents listed belonged to the one left.
+            if let id = event.sessionID, let held = sessionID, id != held {
+                subagents = []
+                pendingAgentCalls = []
+            }
             if let id = event.sessionID { sessionID = id }
             if let path = event.transcriptPath { transcriptPath = path }
             if let title = event.sessionTitle { customTitle = title }
@@ -138,6 +149,7 @@ public struct SessionActivity: Sendable, Equatable {
         if event.isMainConversation { applyTurnEvent(event, isFocused: isFocused) }
         applyWaitEvent(event)
         applyLiveEvent(event)
+        applySubagentEvent(event)
     }
 
     /// Events that say what is running: tool calls, subagents, compaction.
@@ -186,6 +198,8 @@ public struct SessionActivity: Sendable, Equatable {
             activeSubagents = []
             isCompacting = false
             refusedTool = nil
+            pendingAgentCalls = []
+            stopSubagents()
         }
     }
 

@@ -19,6 +19,7 @@ to asking in this terminal (press Enter). Ctrl-C while a hook is waiting stops i
     /elicit       an MCP tool whose server asks for a form (Elicitation: text, toggle, choice); a hook may
                   accept or decline, otherwise Enter sends defaults
     /sub          a turn with a subagent that asks for permission
+    /agents N     a turn with two subagents working side by side for N seconds (default 6)
     /bg           a turn that ends with background work still running
     /fail         a turn that ends with an API error (rate limit)
     /interrupt    a turn that is interrupted: no Stop event is sent
@@ -355,6 +356,48 @@ class Session:
         self.fire("PostToolUse", tool_name=name, tool_input=tool_input, tool_use_id=tool_id,
                   tool_response={}, duration_ms=int(seconds * 1000), **extra)
 
+    def start_agent(self, agent, task):
+        """The call that starts a subagent, its start, and the files Claude Code keeps for one."""
+        call = {"tool_name": "Agent", "tool_use_id": "toolu_" + uuid.uuid4().hex[:20],
+                "tool_input": {"description": task, "prompt": task, "subagent_type": agent["agent_type"]}}
+        self.fire("PreToolUse", **call)
+        self.fire("SubagentStart", **agent)
+        path = self.transcript_path()
+        if path:
+            folder = os.path.join(path[:-len(".jsonl")], "subagents")
+            os.makedirs(folder, exist_ok=True)
+            base = os.path.join(folder, agent["agent_id"])
+            with open(base + ".meta.json", "w") as file:
+                json.dump({"agentType": agent["agent_type"], "description": task,
+                           "toolUseId": call["tool_use_id"], "finished": False}, file)
+            now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+            lines = [
+                {"type": "user", "isSidechain": True, "agentId": agent["agent_id"][len("agent-"):],
+                 "uuid": str(uuid.uuid4()), "parentUuid": None, "timestamp": now, "sessionId": self.session_id,
+                 "message": {"role": "user", "content": task}},
+                {"type": "assistant", "isSidechain": True, "agentId": agent["agent_id"][len("agent-"):],
+                 "uuid": str(uuid.uuid4()), "parentUuid": None, "timestamp": now, "sessionId": self.session_id,
+                 "message": {"id": "msg_agent", "role": "assistant", "model": "fake-small-model",
+                             "content": [{"type": "text", "text": "Looking."}],
+                             "usage": {"input_tokens": 40, "output_tokens": 600,
+                                       "cache_creation_input_tokens": 9000, "cache_read_input_tokens": 31000}}},
+            ]
+            with open(base + ".jsonl", "w") as file:
+                file.write("".join(json.dumps(line, separators=(",", ":")) + "\n" for line in lines))
+        return call
+
+    def end_agent(self, agent, call, report):
+        self.fire("SubagentStop", last_assistant_message=report, **agent)
+        path = self.transcript_path()
+        if path:
+            meta = os.path.join(path[:-len(".jsonl")], "subagents", agent["agent_id"] + ".meta.json")
+            with open(meta) as file:
+                facts = json.load(file)
+            facts["finished"] = True
+            with open(meta, "w") as file:
+                json.dump(facts, file)
+        self.fire("PostToolUse", tool_response={}, duration_ms=1000, **call)
+
     def stop(self, reply, background=()):
         say(f"\n\033[1m⏺\033[0m {reply}\n")
         self.turns += 1
@@ -376,15 +419,29 @@ class Session:
             self.elicitation_turn()
         elif word == "/sub":
             agent = {"agent_id": "agent-" + uuid.uuid4().hex[:8], "agent_type": "Explore"}
-            self.fire("SubagentStart", **agent)
+            call = self.start_agent(agent, "Write notes on the project")
             self.tool("Read", {"file_path": self.cwd + "/README.md"}, **agent)
             self.fire("PermissionRequest", permission_mode="default", tool_name="Write",
                       tool_input={"file_path": self.cwd + "/notes.md"}, **agent)
             self.tool("Grep", {"pattern": "TODO"})
             wait("Subagent wants to write notes.md. Press Enter to allow")
             self.tool("Write", {"file_path": self.cwd + "/notes.md"}, **agent)
-            self.fire("SubagentStop", last_assistant_message="Notes written.", **agent)
+            self.end_agent(agent, call, "Notes written.")
             self.stop("The subagent finished.")
+        elif word == "/agents":
+            # Two agents side by side for N seconds: no question, so nothing needs the keyboard.
+            seconds = float(argument or 6)
+            agents = [({"agent_id": "agent-" + uuid.uuid4().hex[:8], "agent_type": kind}, task)
+                      for kind, task in (("Explore", "Find where sessions are closed"),
+                                         ("general-purpose", "Check the tests of the parser"))]
+            calls = [self.start_agent(agent, task) for agent, task in agents]
+            for step in range(max(1, int(seconds / 2))):
+                for agent, _ in agents:
+                    self.tool("Grep" if step % 2 else "Read", {"file_path": self.cwd + "/README.md"},
+                              seconds=1, **agent)
+            for (agent, _), call in zip(agents, calls):
+                self.end_agent(agent, call, "Done.")
+            self.stop("Both agents finished.")
         elif word == "/bg":
             self.tool("Bash", {"command": "npm run dev"})
             self.stop("The dev server is starting in the background.",
@@ -832,7 +889,7 @@ def main():
         return
     session = Session()
     say(f"\033[1mfake Claude Code\033[0m  session {session.session_id}\n\033[2mNo model, no network. "
-        "Try: /perm /ask /plan /elicit /sub /bg /fail /interrupt /long 5 /clear /exit\033[0m\n")
+        "Try: /perm /ask /plan /elicit /sub /agents /bg /fail /interrupt /long 5 /clear /exit\033[0m\n")
     session.fire("SessionStart", source="resume" if option("--resume") else "startup", model="fake-model")
     session.show_status_line()
     reason = "prompt_input_exit"

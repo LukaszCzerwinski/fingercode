@@ -130,6 +130,7 @@ struct SessionSettings: View {
     @AppStorage(AgentViewMode.settingKey) private var showsSteps = AgentViewMode.startsWithSteps
     @AppStorage(Preferences.answersInAppKey) private var answersHere = true
     @AppStorage(Preferences.workspaceContextKey) private var workspaceContext = true
+    @AppStorage(Preferences.promptQueueKey) private var queuesPrompts = true
 
     var body: some View {
         SettingsSection(title: "In the window") {
@@ -153,6 +154,15 @@ struct SessionSettings: View {
                     + "It is read from the session's terminal, so it follows Claude Code's setting for suggestions."
             ) {
                 Toggle("Suggest the next prompt", isOn: $suggestions).labelsHidden().toggleStyle(.switch)
+            }
+            SettingsRow(
+                title: "Queue prompts while a session works",
+                detail: "A prompt sent while the session works waits above the prompt line and goes out when "
+                    + "the step ends; until then it can be changed, moved or dropped. Off: it goes straight "
+                    + "to Claude Code, which takes it into the running step."
+            ) {
+                Toggle("Queue prompts while a session works", isOn: $queuesPrompts).labelsHidden()
+                    .toggleStyle(.switch)
             }
             SettingsRow(
                 title: "Answer questions here",

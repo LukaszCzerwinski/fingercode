@@ -30,6 +30,8 @@ public struct HookEvent: Sendable, Equatable {
     public var filePath: String?
     /// What a tool was called for, in a line: a command, a path, a pattern, a task. Not on every tool.
     public var toolSummary: String?
+    /// For a call that starts a subagent: the kind of agent asked for (`tool_input.subagent_type`).
+    public var subagentType: String?
     public var prompt: String?
     /// `SessionStart.source`, `SessionEnd.reason`, `PreCompact.trigger`.
     public var source: String?
@@ -140,6 +142,7 @@ extension HookEvent {
         if let input = object["tool_input"] as? [String: Any] {
             filePath = input["file_path"] as? String ?? input["notebook_path"] as? String
             toolSummary = Self.summary(ofTool: toolName, input: input)
+            subagentType = input["subagent_type"] as? String
         }
         prompt = text("prompt")
         source = text("source") ?? text("reason") ?? text("trigger")

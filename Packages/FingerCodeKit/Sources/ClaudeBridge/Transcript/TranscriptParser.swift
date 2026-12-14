@@ -21,6 +21,7 @@ public enum TranscriptParser {
         var customTitle: String?
         var aiTitle: String?
         var leafUUID: String?
+        var queue = QueuedPrompts()
         for line in lines {
             switch line {
             case .entry(let entry):
@@ -29,11 +30,13 @@ public enum TranscriptParser {
             case .customTitle(let title): customTitle = title
             case .aiTitle(let title): aiTitle = title
             case .leaf(let uuid): leafUUID = uuid
+            case .queue(let operation): queue.apply(operation)
             case .unrecognised, .malformed: conversation.unrecognisedEntryCount += 1
             case .skipped: break
             }
         }
         conversation.title = customTitle ?? aiTitle
+        conversation.queuedPrompts = queue.prompts
 
         var results: [String: ToolResultRecord] = [:]
         for entry in entries {
@@ -135,6 +138,38 @@ enum ConcurrentWork {
 
         func all() -> [Result] {
             lock.withLock { values.compactMap { $0 } }
+        }
+    }
+}
+
+/// Replays the changes to Claude Code's queue to find what waits in it now.
+struct QueuedPrompts {
+    private var waiting: [QueuedPrompt] = []
+    private var count = 0
+
+    /// Prompts a person typed. What Claude Code queues for itself (a subagent's report) is left out.
+    var prompts: [QueuedPrompt] { waiting.filter { !$0.isAutomatic } }
+
+    mutating func apply(_ operation: QueueOperation) {
+        switch operation.kind {
+        case .enqueue:
+            guard let text = operation.content else { return }
+            count += 1
+            waiting.append(
+                QueuedPrompt(
+                    id: "queued-\(count)", text: text, queuedAt: TurnAssembler.date(operation.timestamp),
+                    isAutomatic: text.hasPrefix("<")))
+        case .dequeue:
+            if !waiting.isEmpty { waiting.removeFirst() }
+        case .remove:
+            // Named by its text; without one, the oldest is the best guess.
+            if let index = waiting.firstIndex(where: { $0.text == operation.content }) {
+                waiting.remove(at: index)
+            } else if operation.content == nil, !waiting.isEmpty {
+                waiting.removeFirst()
+            }
+        case .popAll:
+            waiting.removeAll()
         }
     }
 }

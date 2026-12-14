@@ -227,7 +227,7 @@ struct TerminalPanel: View {
         VStack(spacing: 0) {
             SessionTabStrip(
                 tabs: sessions.shellTabs, activeID: sessions.activeShellID, newTitle: "New terminal",
-                onSelect: sessions.select, onClose: sessions.close, onNew: { sessions.newShell() })
+                onSelect: sessions.select, onClose: { sessions.close($0) }, onNew: { sessions.newShell() })
             if let tab = sessions.activeShell {
                 SessionContent(tab: tab).id(tab.id)
             } else {

@@ -68,6 +68,8 @@ struct GroupHeading: View {
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .onTapGesture(perform: toggle)
+        // Dragged into a prompt, the heading names its project there.
+        .onDrag { NSItemProvider(object: group.folder as NSURL) }
         .help(group.folder.path.abbreviatingHome)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
@@ -98,6 +100,12 @@ struct AgentRow: View {
         case .idle, .doneUnread: return true
         default: return false
         }
+    }
+
+    /// Whether the session has finished a step nobody has looked at yet.
+    private var isDone: Bool {
+        guard tab.isRunning, case .doneUnread = tab.activity.status else { return false }
+        return true
     }
 
     /// The line under the name: what the agent was last asked. A delegated agent is named after its task,
@@ -231,6 +239,16 @@ struct AgentRow: View {
                 .foregroundStyle(Palette.accent)
                 .help("Put this agent's result into the prompt of the agent that delegated it")
         }
+        let agents = tab.isRunning ? tab.activity.runningSubagents.count : 0
+        if agents > 0 {
+            Label("\(agents)", systemImage: "person.2")
+                .labelStyle(.titleAndIcon)
+                .font(.code(size: 10))
+                .foregroundStyle(Palette.working)
+                .help("\(agents) subagent\(agents == 1 ? "" : "s") at work")
+                .accessibilityLabel("\(agents) subagent\(agents == 1 ? "" : "s") at work")
+                .fixedSize()
+        }
         if tab.isRunning, tab.activity.status.isWorking, let since = tab.workingSince {
             Text(since, style: .timer)
                 .font(.code(size: 10))
@@ -249,9 +267,21 @@ struct AgentRow: View {
                 .frame(width: 14, height: 14)
                 .accessibilityHidden(true)
         }
+        if isDone, !isHovered {
+            // A session that has finished is ended from where it says so.
+            Button("End") { project.sessions.end(tab) }
+                .buttonStyle(.plain)
+                .font(.fcCaption.weight(.medium))
+                .foregroundStyle(Palette.inkSecondary)
+                .padding(.horizontal, 5)
+                .frame(height: 15)
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.line))
+                .help("End this session. Its conversation stays in the history.")
+                .accessibilityLabel("End \(tab.title)")
+        }
         if isHovered {
             Button {
-                project.sessions.close(tab)
+                project.sessions.end(tab)
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))
@@ -260,7 +290,11 @@ struct AgentRow: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Palette.inkSecondary)
-            .help("End this session and close it")
+            .help(
+                tab.endsWithoutAsking
+                    ? "End this session. Its conversation stays in the history."
+                    : "End this session and close it"
+            )
             .accessibilityLabel("Close \(tab.title)")
         }
     }
@@ -298,6 +332,9 @@ struct AgentRow: View {
         Button("Rename…") { beginRenaming() }
         Divider()
         if !tab.isRunning { Button("Resume") { project.sessions.resume(tab) } }
-        Button("Close") { project.sessions.close(tab) }
+        Button(tab.isRunning ? "End Session" : "Close") { project.sessions.end(tab) }
+        if project.sessions.finishedTabs.count > 1 {
+            Button("End All Finished Sessions…") { project.sessions.endFinished() }
+        }
     }
 }

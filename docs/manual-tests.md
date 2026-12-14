@@ -386,3 +386,50 @@ Claude Code is then missing, and what is installed lands in that folder.
 6. The start panel, the Claude panel's empty state, the Welcome window, Settings › Sessions and the
    clone sheet each lead to the window when a tool is missing.
 
+
+## What fills a context (2026-12-14, Claude Code 2.1.346: 1 to 4 pass)
+1. In a session that has answered at least once, click the context reading (above the steps or the
+   terminal). Expected: a panel with the total, one bar, and sources largest first: Claude Code itself,
+   each MCP server, plugins, skills, memory files, the conversation. Each opens to its parts.
+2. Expected for a server never called: "not called yet" under its name, and a line under Worth doing
+   with the button to the project's MCP servers.
+3. Start a subagent, let it finish, open the panel again. Expected: "What it costs" names the
+   subagent's tokens as outside this window; the session's share of the five-hour window is given.
+4. Status bar > usage. Expected: each running session's line ends with its share of the window's use.
+
+## Subagents (2026-12-14, Claude Code 2.1.346, Haiku: pass; the agents ran in the background and had finished before the list was looked at, so the running state was seen only with the unit tests)
+1. Ask a session to "use two Explore agents in parallel to …". Expected: a Subagents line above the
+   prompt with "2 running", a row per agent with its task, the tool it is using and a timer; the
+   session's row in Agents shows the count.
+2. When they finish. Expected: rows turn grey with tool count, tokens and duration; a click opens the
+   agent's conversation, Back returns to the session.
+3. Open a finished session from the history that used agents. Expected: the same list, from disk.
+
+## Prompt queue (2026-12-14, Claude Code 2.1.346, Haiku: 1 to 4 pass; 5 and the move and take-back buttons not run)
+1. While a session works, write a prompt and press ⌘Return, twice. Expected: both wait above the
+   prompt line, numbered; nothing reaches the terminal.
+2. Hover a row. Expected: move, take back, send now, drop. Take back puts the text into the prompt line.
+3. Let the step end. Expected: the first prompt is sent, the second waits for the next end.
+4. Queue a prompt and press esc on the working line. Expected: "Queue held", with Send next.
+5. Settings > Sessions > Queue prompts off. Expected: ⌘Return sends into the running step as before.
+
+## Naming a project in a prompt (2026-12-14: 1 pass with a workspace folder's heading, the prompt was not sent; the other headings and the menu not run)
+1. Drag the project's heading from the explorer onto a session's steps. Expected: a marker with the
+   project's colour and name at the caret; the prompt sent has the folder's path.
+2. The same with a workspace folder's heading, and with a folder heading in Agents.
+
+## Ending a finished session (2026-12-14: "End session" under the prompt pass; 1 to 3 not run)
+1. Let a session finish while another is on screen. Expected: its row says done and has End; a click
+   ends it with no question, and the conversation is in the history.
+2. ⌥⌘E on a working session. Expected: the question, as before.
+3. Claude > End All Finished Sessions… with three sessions at rest and one working. Expected: one
+   question; the working one stays.
+
+## Queue and background work, ⌃S, compaction by slider (2026-12-14, Claude Code 2.1.346, Haiku: pass)
+1. Ask for two subagents in the background and queue a prompt at once. Expected: "Queue · 1 · waits
+   for the background work to end" while they run; the prompt is sent after the last one reports.
+2. While a step runs, write a prompt and press ⌃S. Expected: it is not queued; Claude Code takes it
+   into the running step.
+3. Context panel: set "Compact at" to 30%, have a session read files until it is past 30% and queue a
+   prompt. Expected: when the step ends, `/compact` runs, then the queued prompt is sent. (Seen at
+   130k of 408k tokens; 56k after.) The slider itself was set through the stored setting, not dragged.

@@ -113,8 +113,12 @@ struct LinkedFolderHeading: View {
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .onTapGesture { project.linked.toggle(folder) }
+        // Dragged into a session's prompt, the heading names the whole project there.
+        .onDrag { NSItemProvider(object: folder as NSURL) }
         .contextMenu {
             Button("New Session Here") { project.sessions.newClaudeSession(in: folder) }
+            Button("Refer to This Project in the Prompt") { project.referInPrompt(to: folder) }
+                .disabled(project.sessions.activeClaude?.isRunning != true)
             Button("Open in Its Own Window", action: openOwnWindow)
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
             Button("Copy Path") { Pasteboard.copy(folder.path) }
@@ -127,6 +131,7 @@ struct LinkedFolderHeading: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { project.linked.toggle(folder) }
         .accessibilityAction(named: "New Session Here") { project.sessions.newClaudeSession(in: folder) }
+        .accessibilityAction(named: "Refer to This Project in the Prompt") { project.referInPrompt(to: folder) }
         .accessibilityAction(named: "Open in Its Own Window", openOwnWindow)
         .accessibilityAction(named: "Remove from Workspace") { app.unlink(project.root, from: folder) }
     }

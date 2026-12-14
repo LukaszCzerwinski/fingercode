@@ -329,7 +329,12 @@ private struct SessionContextList: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.tab.title).lineLimit(1).foregroundStyle(Palette.ink)
                             let model = row.tab.statusReport?.modelName.map { " · \($0)" } ?? ""
-                            Text(row.project.root.lastPathComponent + model)
+                            // What the session weighs in this Mac's use of the open five-hour window.
+                            let share =
+                                row.tab.currentSessionID
+                                .flatMap { app.usage.localWindow?.share(ofSession: $0) }
+                                .map { " · \(Int(($0 * 100).rounded()))% of this window's use" } ?? ""
+                            Text(row.project.root.lastPathComponent + model + share)
                                 .font(.fcCaption)
                                 .foregroundStyle(Palette.inkTertiary)
                                 .lineLimit(1)

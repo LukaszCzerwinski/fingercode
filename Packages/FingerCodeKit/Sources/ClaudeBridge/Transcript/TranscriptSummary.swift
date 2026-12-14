@@ -123,7 +123,7 @@ enum TranscriptSummaryReader {
                 case .compactionSummary, .automatic:
                     break
                 }
-            case .leaf, .skipped, .unrecognised, .malformed:
+            case .leaf, .queue, .skipped, .unrecognised, .malformed:
                 break
             }
         }

@@ -19,6 +19,8 @@ struct SessionSteps: View {
             if navigator.isSearching { ConversationSearchBar() }
             if let conversation = navigator.conversation {
                 NavigatorView(conversation: conversation)
+                // The agents of the session itself, not of an agent whose conversation is being read.
+                if navigator.agentParent == nil { SubagentStrip(session: session, tab: tab) }
                 if let tab {
                     LiveActivityLine(tab: tab)
                     AskDock(tab: tab)

@@ -232,24 +232,6 @@ final class SessionsModel {
         }
     }
 
-    /// Closes a tab. A running Claude session is only closed after the user confirms.
-    func close(_ tab: SessionTab) {
-        if tab.isClaude, tab.isRunning {
-            let alert = NSAlert()
-            alert.messageText = "End “\(tab.title)”?"
-            alert.informativeText =
-                "Claude Code will be asked to exit. The conversation stays in its history and can be resumed."
-            alert.addButton(withTitle: "End session")
-            alert.addButton(withTitle: "Cancel")
-            guard alert.runModal() == .alertFirstButtonReturn else { return }
-        }
-        remove(tab)
-        app.refreshDockBadge()
-        if let terminal = tab.terminal, terminal.isRunning {
-            Task { await terminal.close() }
-        }
-    }
-
     /// Takes in a session that is not started yet: a row waiting to be resumed.
     func adopt(_ tab: SessionTab) {
         claudeCounter += 1

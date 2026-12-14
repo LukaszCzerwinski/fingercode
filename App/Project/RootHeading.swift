@@ -50,12 +50,16 @@ struct RootHeading: View {
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .onTapGesture { withAnimation(.easeOut(duration: 0.16)) { tree.isFolded.toggle() } }
+        // Dragged into a session's prompt, the heading names the whole project there.
+        .onDrag { NSItemProvider(object: project.root as NSURL) }
         .contextMenu {
             Button(tree.isFolded ? "Show Files" : "Fold Away") { tree.isFolded.toggle() }
             Button("New File…") { tree.beginCreating(isDirectory: false, near: nil) }
             Button("New Folder…") { tree.beginCreating(isDirectory: true, near: nil) }
             Divider()
             Button("New Session Here") { project.sessions.newClaudeSession() }
+            Button("Refer to This Project in the Prompt") { project.referInPrompt(to: project.root) }
+                .disabled(project.sessions.activeClaude?.isRunning != true)
             Divider()
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([project.root]) }
             Button("Copy Path") { Pasteboard.copy(project.root.path) }

@@ -250,3 +250,81 @@ Three faults of the Steps view, reported by the owner.
 - `<pasted_content id="…">` and `</pasted_content id="…">`, the lines Claude Code 2.1.346 writes around
   pasted text, are taken out of prompts where transcripts are read, so the steps, the outline, session
   titles and Copy Prompt all show what was written. A line counts only when the tag is all of it.
+
+## Subagents have a list of their own in the session (2026-12-14, owner)
+The owner asked for subagents to be handled thoroughly, readable per session.
+- Two sources, joined by agent id. The session's events (`SubagentStart`, `SubagentStop`, and the tool
+  events that carry an agent id) say which agents run and what each is doing this moment. The agents'
+  own transcripts (`<session>/subagents/agent-<id>.jsonl` and `.meta.json`) say what each used: tokens,
+  requests, tool calls, model. Events are documented; the files are not, so the list works on events
+  alone and gains numbers when the files are there.
+- The call that starts an agent names its task; the agent's start does not. They are matched by the
+  kind of agent asked for, else in order. Events write the agent id with and without `agent-`; both
+  are read as one.
+- Agents without a type are Claude Code's own helpers (the next-prompt suggestion is one) and are not
+  listed.
+- The list sits between the steps and the prompt, folds to one line, and a row opens the agent's
+  conversation. A finished session shows its agents from disk. The row of the session in Agents counts
+  the ones running.
+- An agent's tokens count against the limits and are not in the session's context. The list's total
+  and the context panel both say so.
+
+## Prompts written while a session works wait in a queue here (2026-12-14, owner)
+The owner asked for a prompt queue.
+- Claude Code has a queue of its own: what is typed while it works is delivered into the running step
+  once the tool calls in hand finish. It cannot be edited or reordered from outside, and there is no
+  way into a running session but its terminal.
+- So ⌘Return while the session works (or waits for a decision) keeps the prompt in FingerCode, above
+  the prompt line. One prompt is sent each time a step ends (`Stop` of the main conversation). Until
+  then a prompt can be moved, taken back to be changed, dropped, or sent now, which hands it to Claude
+  Code's queue as before. A switch in Settings turns the queue off.
+- A step that was interrupted or failed holds the queue: what waits was written for a step that went
+  well. No event fires for Esc, so an interrupt is read as the terminal reporting rest with no `Stop`
+  within 0.7 s. A session without events has only the terminal's report, which then counts as the end.
+- What waits in Claude Code's own queue (`queue-operation` in the transcript) is listed under ours,
+  read-only, while the session works. What Claude Code queues for itself (a subagent's report) is not
+  a prompt and is left out.
+- Not kept between launches: a queue is for the step in hand.
+
+## A project is named in a prompt by dragging its heading (2026-12-14, owner)
+The project's heading in the explorer, a workspace folder's heading and a folder's heading in Agents
+can be dragged into a prompt; the context menu of the two explorer headings does the same. The prompt
+gets the folder's path, as for any dropped folder, and shows it as the project: its colour mark and
+name. Nothing new is sent to Claude Code; a session in a workspace already may read those folders.
+
+## A session at rest is ended without a question (2026-12-14, owner)
+Ending a session asked for confirmation whatever its state. A session that rests has nothing in hand
+and its conversation stays in the history, so End (the row's ✕, the End button on a row that says
+done, "End session" under the prompt, ⌥⌘E) ends it at once. One that works, waits for a decision, has
+background work or holds queued prompts is still asked about. "End All Finished Sessions…" asks once
+for all of them and leaves alone any session with an unsent prompt.
+
+## The queue waits for background work, and ⌃S sends past it (2026-12-14, owner)
+Seen with Claude Code 2.1.346: a step that starts subagents in the background ends at once, and Claude
+Code starts a step of its own each time one of them reports. A prompt sent at that first end landed in
+the middle of those steps. The owner chose: wait, or let a prompt be sent at once as Ctrl+S does in
+Claude Code.
+- A `Stop` that names background work (tasks or scheduled jobs) holds the queue; the next `Stop` that
+  names none sends. The heading says what is waited for and has Send next, for work that never ends
+  (a server).
+- While prompts wait, ⌘Return adds behind them whatever the session is doing, so the order written
+  is the order sent.
+- ⌃S or ⌃Return in the prompt line sends the prompt now, past the queue: into the running step when
+  there is one, as Claude Code's own keys do.
+- With an empty queue and only background work running, ⌘Return sends as before: the session is at
+  its prompt.
+
+## A slider sets when a conversation is compacted (2026-12-14, owner)
+The owner asked for a dynamic auto-compact slider.
+- Claude Code compacts by itself near the end of the window. There is no way into a running session
+  but its terminal, so a slider could not move Claude Code's own threshold while a session runs.
+  (Whether it can be set at launch was not looked into.)
+- So the slider (context panel, 30% to 90%, the right end leaves it to Claude Code) is FingerCode's
+  own rule: when a step ends with the context above the share set, `/compact` is typed into the
+  session before the next queued prompt, and the queue goes on at `PostCompact`. It can be moved at
+  any time and applies from the next end of a step, to every session. The bar shows the mark.
+- It can only act between steps: a single step that fills the window is still Claude Code's to compact.
+- After one compaction the rule rests until the context has been under the share again, so a
+  conversation that compacting cannot bring under it is not compacted after every step.
+- The reading used is the status line's, which arrives after the `Stop`: the decision waits 1.2 s for
+  it. With no reading there is no compaction.

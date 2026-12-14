@@ -4,6 +4,8 @@ import FingerCodeCore
 /// A key pressed in the prompt field that the composer may want for itself.
 enum PromptKey {
     case send, newline, up, down, tab, escape
+    /// ⌃S or ⌃Return: send now, past the queue, as the same keys do in Claude Code.
+    case sendNow
 }
 
 /// The text view of the prompt field. It shows the prompt with each file it names as a marker, while
@@ -12,6 +14,9 @@ enum PromptKey {
 final class PromptTextView: NSTextView {
     weak var composer: ComposerState?
     var projectRoot = ""
+    /// The folders that are projects of the workspace, with each one's colour: named in a prompt, such
+    /// a folder is shown as the project, not as any folder.
+    var projects: [String: NSColor] = [:]
     /// Returns whether the key was used.
     var onKey: (PromptKey) -> Bool = { _ in false }
     var onFocus: (Bool) -> Void = { _ in }
@@ -124,7 +129,8 @@ final class PromptTextView: NSTextView {
             case .text(let text):
                 result.append(NSAttributedString(string: text, attributes: PromptStyle.attributes))
             case .reference(let reference, let path):
-                result.append(PromptStyle.marker(reference: reference, path: path))
+                let folder = URL(fileURLWithPath: path).standardizedFileURL.path
+                result.append(PromptStyle.marker(reference: reference, path: path, projectTint: projects[folder]))
             }
         }
         return result
@@ -143,6 +149,12 @@ final class PromptTextView: NSTextView {
         let held = event.modifierFlags.intersection([.command, .shift, .option, .control])
         if event.type == .keyDown, window?.firstResponder === self, event.keyCode == 36 || event.keyCode == 76,
             held == .command, onKey(.send)
+        {
+            return true
+        }
+        // ⌃Return and ⌃S (key 1).
+        if event.type == .keyDown, window?.firstResponder === self, held == .control,
+            [36, 76, 1].contains(event.keyCode), onKey(.sendNow)
         {
             return true
         }
