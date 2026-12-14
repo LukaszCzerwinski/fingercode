@@ -43,4 +43,17 @@ extension SessionTab {
 
     /// The ids to hand to `--resume`, the conversation the tab holds first.
     var resumeCandidates: [String] { record?.resumeCandidates ?? [] }
+
+    /// The transcript of the conversation the tab holds now: where its events said it is, else where it
+    /// was found when the tab was resumed, else where Claude Code puts it for the folder the process
+    /// runs in. That folder is not the project's for a session in another folder of the workspace or in
+    /// a work tree, and before its first event a new session has only this guess to go by.
+    func transcriptFile(in store: TranscriptStore, project: URL) -> URL? {
+        guard let sessionID = currentSessionID else { return nil }
+        let name = sessionID + ".jsonl"
+        for path in [activity.transcriptPath, heldTranscriptPath] {
+            if let path, (path as NSString).lastPathComponent == name { return URL(fileURLWithPath: path) }
+        }
+        return store.folder(forProject: workingDirectory(in: project)).appendingPathComponent(name)
+    }
 }

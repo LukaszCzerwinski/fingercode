@@ -112,7 +112,8 @@ extension ProjectModel {
         guard let tab = sessions.activeClaude, let sessionID = tab.currentSessionID else { return }
         sessions.panels.claudeVisible = true
         navigator.useClaudeDirectory(claudeDirectory)
-        navigator.open(sessionID: sessionID, transcriptPath: tab.activity.transcriptPath, title: tab.title)
+        guard let file = tab.transcriptFile(in: navigator.store, project: root) else { return }
+        navigator.open(sessionID: sessionID, file: file, title: tab.title)
         navigator.isShowingHistory = true
     }
 }

@@ -43,22 +43,25 @@ struct ClaudePanel: View {
         }
     }
 
-    /// Which session is on screen, and which conversation it holds.
+    /// Which session is on screen, which conversation it holds, and where Claude Code said it writes it.
     private struct Shown: Equatable {
         var tab: SessionTab.ID?
         var session: String?
+        var transcript: String?
 
         @MainActor
         init(_ tab: SessionTab?) {
             self.tab = tab?.id
             session = tab?.currentSessionID
+            transcript = tab?.activity.transcriptPath
         }
     }
 
     /// Keeps the panel on the active session. Another session became the active one (it was started,
     /// picked, or reached from a notification): it is shown the way sessions are shown. The active
     /// one moved on to another conversation (`/clear`, `/resume`): steps that showed the one it left
-    /// now show the one it has.
+    /// now show the one it has. Its transcript was reported: steps that followed a guessed file follow
+    /// that one, if it is another.
     private func follow(from old: Shown, to new: Shown) {
         let navigator = project.navigator
         if new.tab != old.tab {

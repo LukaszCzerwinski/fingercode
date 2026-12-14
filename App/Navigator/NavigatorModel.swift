@@ -160,11 +160,9 @@ final class NavigatorModel {
         watcher = TranscriptWatcher(file: session.file) { [weak self] in self?.transcriptChanged() }
     }
 
-    /// Opens the conversation of a session tab, which may be running.
-    func open(sessionID: String, transcriptPath: String?, title: String) {
-        let file =
-            transcriptPath.map { URL(fileURLWithPath: $0) }
-            ?? store.folder(forProject: root).appendingPathComponent(sessionID + ".jsonl")
+    /// Opens the conversation of a session tab, which may be running. Opened again only when the tab's
+    /// transcript is not the file being followed: one reported late, in another folder than guessed.
+    func open(sessionID: String, file: URL, title: String) {
         if openSession?.id == sessionID, openSession?.file == file { return }
         open(SessionSummary(id: sessionID, file: file, title: title, modifiedAt: Date()))
     }

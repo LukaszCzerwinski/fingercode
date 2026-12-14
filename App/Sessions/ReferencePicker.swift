@@ -74,10 +74,8 @@ enum ReferencePicker {
         var sources: [Source] = []
         for other in app.openProjects {
             for tab in other.sessions.claudeTabs where tab.isRunning && tab !== own {
-                guard let id = tab.currentSessionID else { continue }
-                let file =
-                    tab.activity.transcriptPath.map { URL(fileURLWithPath: $0) }
-                    ?? store.folder(forProject: other.root).appendingPathComponent(id + ".jsonl")
+                guard let id = tab.currentSessionID, let file = tab.transcriptFile(in: store, project: other.root)
+                else { continue }
                 sources.append(Source(sessionID: id, file: file, title: tab.title))
             }
         }
