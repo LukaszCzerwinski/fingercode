@@ -221,7 +221,7 @@ open build/Build/Products/Debug/FingerCode.app --args -claudeExecutablePath "$PW
 
 ## Status
 
-In development, version 0.2. Expect rough edges, and please
+In development, version 0.3. Expect rough edges, and please
 [report them](https://github.com/LukaszCzerwinski/fingercode/issues).
 
 ## Contributing

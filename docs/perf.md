@@ -17,7 +17,7 @@ here includes a model's latency.
 | CPU, session streaming, Steps view | 8–15 % of one core | same; the time is SwiftUI layout of the steps list on each append |
 | Search in project | 0.074 s | "return", case-insensitive, 3,923 files (240 MB): 22,584 matches in 1,604 files |
 | ripgrep 14.1.1, same search | 0.06 s | `rg -c -i --no-ignore --hidden` on the same tree |
-| App bundle | 29 MB | `du -sh` |
+| App bundle | 54 MB | `du -sh` on the released 0.3.0 app, 2026-12-16; its disk image is 16 MB. 29 MB on 2026-12-09 |
 
 ## What keeps it light
 
