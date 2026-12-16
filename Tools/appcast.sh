@@ -54,7 +54,7 @@ if [ -n "${ED_KEY_FILE:-}" ]; then KEY=(--ed-key-file "$ED_KEY_FILE"); fi
 "$BIN/generate_appcast" ${KEY[@]+"${KEY[@]}"} \
     --download-url-prefix "$DOWNLOAD_BASE/v$VERSION/" \
     --embed-release-notes \
-    --full-release-notes-url "$REPO/releases" \
+    --full-release-notes-url https://fingercode.dev/changelog \
     --link https://fingercode.dev \
     --maximum-deltas 0 \
     -o "$WORK/appcast.xml" "$WORK"
